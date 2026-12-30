@@ -69,8 +69,22 @@
 - **Web Search Grounding** — Enable live search to guide generation context
 
 ### 🌓 Theming
-- **Dark & Light Mode** — Full theme system with smooth transitions
+- **Matte Ceramic Design Pack** — UI built on *Pack 04 · Sculpted Matte Ceramic*: matte kiln porcelain in light mode, bead-blasted volcanic basalt in dark mode, with raised pads and milled wells instead of glass/glow
 - **Theme-Aware UI** — All toolbars, modals, and controls adapt to the active theme
+
+#### Design Pack
+
+The theme tokens come from the [12INDEX](https://12index.mashina.si) design pack and are committed in-tree:
+
+```bash
+# (re)install the pack — writes ./ui/matte-ceramic/
+npx https://12index.mashina.si/cli.tgz add matte-ceramic
+```
+
+- `ui/matte-ceramic/` — untouched pack source (`styles.css`, `index.html`, `app.js`, `USAGE.md`). Treat it as the source of truth; do not edit it by hand.
+- `src/styles/matte-ceramic-tokens.css` — the bridge. The pack scopes its variables to `.pane--light` / `.pane--dark` demo panes, so the bridge republishes the exact same values globally for `:root` (dark) and `[data-theme="light"]`, and maps the Tailwind `surface` / `slate` scales onto the ceramic palette.
+- `src/main.jsx` — import order matters: `index.css` → pack `styles.css` → token bridge → `App.jsx`.
+- `npm test` asserts the pack files exist, that the bridge tokens still match the pack verbatim, and that the app shell actually uses the `c-*` classes.
 
 ---
 
@@ -117,6 +131,8 @@ sticherr/
 │   ├── App.jsx                       # Root layout: sidebar + workspace
 │   ├── main.jsx                      # React entry + error boundary
 │   ├── index.css                     # Design system: tokens, themes, components
+│   ├── styles/
+│   │   └── matte-ceramic-tokens.css  # Bridge: pack tokens → app theme + Tailwind scales
 │   │
 │   ├── lib/
 │   │   ├── api.js                    # IndexedDB client-side storage (serverless mode)
@@ -142,6 +158,9 @@ sticherr/
     └── _redirects                    # SPA routing for static hosts
 ```
 
+The design pack source lives in `ui/matte-ceramic/` (installed via the 12INDEX CLI),
+and `scripts/` holds the `node:test` checks run by `npm test`.
+
 ---
 
 ## 🔧 Scripts
@@ -150,6 +169,7 @@ sticherr/
 |--------|---------|-------------|
 | **Dev** | `npm run dev` | Start Vite dev server with HMR on port 3002 |
 | **Build** | `npm run build` | Production build to `dist/` |
+| **Test** | `npm test` | Design pack + token bridge regression checks |
 | **Server** | `npm run server` | Start Express production server |
 | **Lint** | `npm run lint` | Run ESLint |
 
