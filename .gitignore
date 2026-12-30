@@ -11,6 +11,9 @@ node_modules/
 dist/
 dist-ssr/
 
+# Local agent workspace state
+.unjess/
+
 # IDEs and OS files
 .vscode/
 .idea/

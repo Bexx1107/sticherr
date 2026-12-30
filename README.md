@@ -84,7 +84,22 @@ npx https://12index.mashina.si/cli.tgz add matte-ceramic
 - `ui/matte-ceramic/` — untouched pack source (`styles.css`, `index.html`, `app.js`, `USAGE.md`). Treat it as the source of truth; do not edit it by hand.
 - `src/styles/matte-ceramic-tokens.css` — the bridge. The pack scopes its variables to `.pane--light` / `.pane--dark` demo panes, so the bridge republishes the exact same values globally for `:root` (dark) and `[data-theme="light"]`, and maps the Tailwind `surface` / `slate` scales onto the ceramic palette.
 - `src/main.jsx` — import order matters: `index.css` → pack `styles.css` → token bridge → `App.jsx`.
-- `npm test` asserts the pack files exist, that the bridge tokens still match the pack verbatim, and that the app shell actually uses the `c-*` classes.
+- `npm test` asserts the pack files exist, that the bridge tokens still match the pack verbatim, and that the app shell and studio surfaces actually use the `c-*` classes.
+
+#### Migration status
+
+The migration is incremental — the shell came first, the control surfaces second. `server.js` is not part of the UI and stays untouched.
+
+| Surface | Pack components |
+|---------|-----------------|
+| App shell (`App.jsx`) | `c-orb`, `c-btn c-btn--ceramic`, `c-brand-dot`, `--raise` / `--recess` panels |
+| Top navigation & project bar | `c-header-bar project-bar`, `c-nav-well`, `c-nav-btn`, `c-orb`, milled `c-input` well |
+| Studio cards (`StitcherSubTab.jsx`) | `c-segment segment-full` + `c-seg-btn`, `c-slider`, `ceramic-well ceramic-dropzone`, `ceramic-pad layer-tile`, `c-badge` |
+| Shared primitives (`Shared.jsx`) | `c-segment` provider picker, `c-btn c-btn--ceramic`, `c-orb c-btn--danger`, `ceramic-pad app-toast`, `ceramic-well` prompt overlay |
+| Project browser (`ProjectBrowser.jsx`) | `c-search` milled search well, `ceramic-pad project-tile` tiles, `c-brand-dot` header, `c-btn--danger` delete confirm |
+| Advanced settings (`AdvancedSettings.jsx`) | `c-accordion` / `acc-trigger` / `acc-chev` / `acc-body`, `c-input`, `c-segment` threshold, `c-switch` |
+
+Because the pack stylesheet is loaded **after** `index.css`, its unlayered `.c-*` rules outrank single-class helpers. Every local helper that must win is therefore doubled (`.c-btn.ceramic-icon-btn`, `.c-header-bar.project-bar`, `.ceramic-pad.layer-tile`, `.ceramic-pad.project-tile`); `npm test` guards those selectors.
 
 ---
 
