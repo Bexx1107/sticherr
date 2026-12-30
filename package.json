@@ -8,6 +8,7 @@
     "server": "node server.js",
     "start": "vite",
     "build": "vite build",
+    "test": "node --test scripts/",
     "lint": "eslint ."
   },
   "dependencies": {
