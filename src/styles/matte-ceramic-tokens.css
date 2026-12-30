@@ -1,0 +1,140 @@
+/* ==========================================================================
+   MATTE CERAMIC TOKEN BRIDGE
+   Pack 04 · Sculpted Matte Ceramic (2026)
+   Installed source of truth: ui/matte-ceramic/styles.css
+   (installed with `npx https://12index.mashina.si/cli.tgz add matte-ceramic`)
+
+   The pack scopes its variables to `.pane--light` / `.pane--dark` demo panes.
+   This bridge publishes the exact same variables globally for the app's
+   `[data-theme]` contract, so every `c-*` class from the pack (and every
+   Tailwind surface utility) resolves to kiln porcelain or volcanic basalt.
+
+   Default (no data-theme) = dark · bead-blasted volcanic basalt
+   [data-theme="light"]    = light · matte kiln porcelain
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── Volcanic Basalt palette (pack: .pane--dark) ── */
+  --bg: #171719;
+  --pad: #202023;
+  --pad-hover: #27272b;
+  --well: #111113;
+  --fg: #f1efe9;
+  --fg-secondary: #a4a19b;
+  --fg-muted: #73706b;
+  --divider: rgba(255, 255, 255, 0.07);
+
+  /* Sculpted Basalt Elevation */
+  --raise: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.48),
+    0 14px 28px -12px rgba(0, 0, 0, 0.72);
+  --raise-sm: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.48),
+    0 6px 14px -6px rgba(0, 0, 0, 0.65);
+  --recess: inset 0 2px 4px rgba(0, 0, 0, 0.58),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --press: inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+
+  --primary-bg: #efede8;
+  --primary-fg: #171719;
+  --primary-raise: inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 8px 18px -6px rgba(0, 0, 0, 0.65);
+
+  --danger-bg: #2f1f1f;
+  --danger-bg-hover: #3b2626;
+  --danger-fg: #ee827a;
+
+  --inv-bg: #efede8;
+  --inv-fg: #171719;
+
+  /* ── App surface scale → basalt ── */
+  --color-surface-50: #f1efe9;
+  --color-surface-100: #efede8;
+  --color-surface-200: #e2dfd8;
+  --color-surface-300: #c8c5bf;
+  --color-surface-400: #a4a19b;
+  --color-surface-500: #73706b;
+  --color-surface-600: #45454d;
+  --color-surface-700: #33333a;
+  --color-surface-800: #27272b;
+  --color-surface-900: #202023;
+  --color-surface-950: #171719;
+
+  --color-slate-50: #f1efe9;
+  --color-slate-100: #efede8;
+  --color-slate-200: #e2dfd8;
+  --color-slate-300: #c8c5bf;
+  --color-slate-400: #a4a19b;
+  --color-slate-500: #73706b;
+  --color-slate-600: #45454d;
+  --color-slate-700: #33333a;
+  --color-slate-800: #27272b;
+  --color-slate-900: #202023;
+  --color-slate-950: #171719;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* ── Matte Kiln Porcelain palette (pack: .pane--light) ── */
+  --bg: #eceae5;
+  --pad: #f5f3ef;
+  --pad-hover: #faf9f6;
+  --well: #e2dfd8;
+  --fg: #1c1a18;
+  --fg-secondary: #59554e;
+  --fg-muted: #847f77;
+  --divider: rgba(28, 26, 24, 0.08);
+
+  /* Sculpted Ceramic Elevation */
+  --raise: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(28, 26, 24, 0.07),
+    0 10px 22px -12px rgba(28, 26, 24, 0.14);
+  --raise-sm: inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 2px rgba(28, 26, 24, 0.08),
+    0 4px 10px -6px rgba(28, 26, 24, 0.12);
+  --recess: inset 0 1.5px 3px rgba(28, 26, 24, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.78);
+  --press: inset 0 2px 4px rgba(28, 26, 24, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+
+  --primary-bg: #201e1c;
+  --primary-fg: #f7f5f1;
+  --primary-raise: inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 14px -6px rgba(20, 18, 16, 0.42);
+
+  --danger-bg: #f4e2e0;
+  --danger-bg-hover: #edd6d3;
+  --danger-fg: #a8352d;
+
+  --inv-bg: #201e1c;
+  --inv-fg: #f5f3ef;
+
+  /* ── App surface scale → porcelain (inverted: 50 = ink, 950 = stoneware) ── */
+  --color-surface-50: #1c1a18;
+  --color-surface-100: #1c1a18;
+  --color-surface-200: #2a2724;
+  --color-surface-300: #3d3a35;
+  --color-surface-400: #59554e;
+  --color-surface-500: #847f77;
+  --color-surface-600: #c9c5bd;
+  --color-surface-700: #dad6cf;
+  --color-surface-800: #e6e3dc;
+  --color-surface-900: #f5f3ef;
+  --color-surface-950: #eceae5;
+
+  --color-slate-50: #1c1a18;
+  --color-slate-100: #1c1a18;
+  --color-slate-200: #2a2724;
+  --color-slate-300: #3d3a35;
+  --color-slate-400: #59554e;
+  --color-slate-500: #847f77;
+  --color-slate-600: #c9c5bd;
+  --color-slate-700: #dad6cf;
+  --color-slate-800: #e6e3dc;
+  --color-slate-900: #f5f3ef;
+  --color-slate-950: #eceae5;
+}

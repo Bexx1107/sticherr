@@ -1,10 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @import "tailwindcss";
 
 @theme {
   /* ── Typography ────────────────────────────────── */
-  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  /* Pack 04 · Sculpted Matte Ceramic sets Plus Jakarta Sans in its stylesheet. */
+  --font-sans: 'Plus Jakarta Sans', 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* ── Surface Colors (deep slate bg → neutral white text) ── */
@@ -773,31 +774,9 @@ input[type="color"]::-webkit-color-swatch {
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Theme surface colors (soft slate theme) */
-  --color-surface-50: #0f172a;      /* Dark slate text */
-  --color-surface-100: #1e293b;     /* Dark slate text */
-  --color-surface-200: #334155;     /* Dark slate text */
-  --color-surface-300: #475569;     /* Slate text */
-  --color-surface-400: #64748b;     /* Slate text */
-  --color-surface-500: #8898a5;     /* Muted slate text */
-  --color-surface-600: #cbd5e1;     /* Border / Separator line */
-  --color-surface-700: #e2e8f0;     /* Light gray input bg border */
-  --color-surface-800: #f1f5f9;     /* Light gray panel container bg */
-  --color-surface-900: #f8fafc;     /* Soft off-white page background */
-  --color-surface-950: #ffffff;     /* Solid pure white */
-
-  /* Tailwind slate variables override (for standard bg-slate-900 etc. classes) */
-  --color-slate-50: #0f172a;
-  --color-slate-100: #1e293b;
-  --color-slate-200: #334155;
-  --color-slate-300: #475569;
-  --color-slate-400: #64748b;
-  --color-slate-500: #94a3b8;
-  --color-slate-600: #cbd5e1;
-  --color-slate-700: #e2e8f0;
-  --color-slate-800: #f1f5f9;
-  --color-slate-900: #f8fafc;
-  --color-slate-950: #ffffff;
+  /* Theme surface colors: provided by the matte-ceramic token bridge
+     (src/styles/matte-ceramic-tokens.css) — kiln porcelain palette, plus the
+     inverted surface/slate scale so Tailwind utilities keep working. */
 
   /* Overrides for sidebar and main background */
   .sidebar-panel {
