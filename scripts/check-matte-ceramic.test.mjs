@@ -117,3 +117,61 @@ test('matte-ceramic components are wired into the app shell', () => {
   assert.match(css, /var\(--raise\)/, 'index.css should use ceramic elevation tokens');
   assert.match(css, /var\(--recess\)/, 'index.css should use milled well tokens');
 });
+
+test('studio cards, tiles and controls are built from pack components', () => {
+  const studio = read('src/components/studio/StitcherSubTab.jsx');
+  const shared = read('src/components/Shared.jsx');
+  const browser = read('src/components/studio/ProjectBrowser.jsx');
+  const advanced = read('src/components/studio/AdvancedSettings.jsx');
+
+  // Card controls: segmented choices, milled inputs, sliders, layer tiles.
+  for (const cls of [
+    'c-header-bar project-bar',
+    'c-segment segment-full',
+    'c-seg-btn',
+    'c-slider',
+    'ceramic-pad layer-tile',
+    'ceramic-well ceramic-dropzone',
+    'c-btn c-btn--primary',
+  ]) {
+    assert.ok(studio.includes(cls), `StitcherSubTab.jsx should use: ${cls}`);
+  }
+
+  // Shared primitives: segmented API provider picker, ceramic buttons, toast.
+  for (const cls of ['c-segment segment-full', 'c-btn c-btn--ceramic', 'c-orb c-btn--danger', 'ceramic-pad app-toast']) {
+    assert.ok(shared.includes(cls), `Shared.jsx should use: ${cls}`);
+  }
+
+  // Project browser: milled search well and ceramic project tiles.
+  for (const cls of ['c-search', 'project-tile', 'c-brand-dot', 'ceramic-well']) {
+    assert.ok(browser.includes(cls), `ProjectBrowser.jsx should use: ${cls}`);
+  }
+
+  // Advanced settings: pack accordion, segmented safety threshold, switch.
+  for (const cls of ['c-accordion', 'acc-trigger', 'acc-chev', 'acc-body', 'c-seg-btn', 'c-switch']) {
+    assert.ok(advanced.includes(cls), `AdvancedSettings.jsx should use: ${cls}`);
+  }
+
+  // Legacy mint/slate hard-coded card chrome must not creep back in.
+  assert.ok(!studio.includes('bg-mint/20 border-mint'), 'StitcherSubTab.jsx still has legacy mint card chrome');
+  assert.ok(!advanced.includes('peer-checked:bg-mint'), 'AdvancedSettings.jsx still has the legacy hand-rolled toggle');
+});
+
+test('bridge helpers outrank the unlayered pack stylesheet', () => {
+  const css = read('src/index.css');
+
+  // The pack loads after index.css, so every helper that must win is doubled.
+  for (const selector of [
+    '.c-btn.ceramic-icon-btn',
+    '.c-header-bar.project-bar',
+    '.ceramic-pad.layer-tile',
+    '.ceramic-pad.project-tile',
+    '.project-browser-modal',
+  ]) {
+    assert.ok(css.includes(selector), `index.css should define ${selector}`);
+  }
+  // Helpers speak the same token vocabulary as the pack, never hard-coded hex.
+  const helpers = css.slice(css.indexOf('.ceramic-pad {'));
+  assert.match(helpers, /background:\s*var\(--pad\)/);
+  assert.match(helpers, /box-shadow:\s*var\(--recess\)/);
+});
