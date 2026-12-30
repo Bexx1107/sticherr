@@ -17,37 +17,31 @@ export function ImageLightbox({ src, name, onClose }) {
         />
         {/* Prompt overlay */}
         {showPrompt && name && (
-          <div className="absolute bottom-14 left-4 right-4 text-white text-xs font-mono px-4 py-3 rounded-lg max-h-32 overflow-y-auto leading-relaxed"
-            style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.12)' }}
+          <div className="ceramic-well absolute bottom-14 left-4 right-4 text-[11px] font-mono px-4 py-3 max-h-32 overflow-y-auto leading-relaxed"
+            style={{ color: 'var(--fg-secondary)' }}
           >
             {name}
           </div>
         )}
-        {/* Bottom toolbar */}
+        {/* Bottom toolbar (pack ceramic pads) */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
           {name && (
             <button onClick={() => setShowPrompt(!showPrompt)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[11px] font-semibold transition-all ${
-                showPrompt 
-                  ? 'bg-accent/20 text-accent border border-accent/25' 
-                  : 'text-surface-300 border border-white/[0.14] hover:text-white hover:border-white/[0.15]'
-              }`}
-              style={{ background: showPrompt ? undefined : 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}
+              aria-pressed={showPrompt}
+              className={`c-btn c-btn--ceramic c-btn--sm ${showPrompt ? 'c-btn--primary' : ''}`}
             >
               {showPrompt ? <EyeOff size={12} /> : <Eye size={12} />}
               {showPrompt ? 'Hide Prompt' : 'Show Prompt'}
             </button>
           )}
           <a href={src} download={`image_${Date.now()}.png`}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-surface-300 border border-white/[0.14] text-[11px] font-semibold hover:text-white hover:border-white/[0.15] transition-all"
-            style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}
+            className="c-btn c-btn--ceramic c-btn--sm no-underline"
           >
             <Download size={12} /> Download
           </a>
         </div>
         <button onClick={onClose} aria-label="Close preview"
-          className="absolute -top-3 -right-3 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-red-500 transition-all duration-200"
-          style={{ background: 'rgba(33,33,33,0.95)', border: '1px solid rgba(255,255,255,0.14)', boxShadow: '0 4px 12px rgba(0,0,0,0.4)' }}
+          className="c-orb c-btn--danger absolute -top-3 -right-3"
         >
           <X size={14} />
         </button>
@@ -107,26 +101,20 @@ export function ApiKeyInput({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/60 border border-white/[0.08] mb-2.5">
+      <div className="c-segment segment-full mb-2.5">
         <button
           type="button"
           onClick={() => setApiProvider && setApiProvider('floyo')}
-          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-center ${
-            !isGemini 
-              ? 'bg-mint/20 text-mint border border-mint/40 shadow-sm' 
-              : 'text-surface-400 hover:text-surface-100 hover:bg-white/[0.04]'
-          }`}
+          aria-pressed={!isGemini}
+          className="c-seg-btn"
         >
           Floyo API
         </button>
         <button
           type="button"
           onClick={() => setApiProvider && setApiProvider('gemini')}
-          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer text-center ${
-            isGemini 
-              ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40 shadow-sm' 
-              : 'text-surface-400 hover:text-surface-100 hover:bg-white/[0.04]'
-          }`}
+          aria-pressed={isGemini}
+          className="c-seg-btn"
         >
           Google Gemini
         </button>
@@ -226,7 +214,7 @@ export function ImageUpload({ label, image, onImageChange, onClear, compact = fa
         {label && <label className="section-label">{label}</label>}
         <div className="image-card relative">
           <img src={imageToDataUrl(image.base64, image.mimeType)} alt="Uploaded" className={`w-full object-cover ${compact ? 'max-h-32' : 'max-h-48'}`} />
-          <button onClick={onClear} className="absolute top-2 right-2 bg-red-600/90 hover:bg-red-500 text-white rounded-lg p-1.5 transition-all shadow-lg z-10 cursor-pointer" title="Remove image">
+          <button onClick={onClear} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn absolute top-2 right-2 z-10" title="Remove image">
             <X size={12} />
           </button>
         </div>
@@ -242,19 +230,14 @@ export function ImageUpload({ label, image, onImageChange, onClear, compact = fa
         onDrop={handleDrop}
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
-        className={`rounded-xl flex flex-col items-center justify-center cursor-pointer transition-all duration-200 ${
+        className={`ceramic-well ceramic-dropzone flex flex-col items-center justify-center cursor-pointer ${
           compact ? 'py-5' : 'py-8'
-        } ${
-          dragOver 
-            ? 'border-accent/60 bg-accent/[0.04]' 
-            : 'border-surface-600/15 hover:border-surface-500/25 hover:bg-white/[0.04]'
-        }`}
-        style={{ border: `1px dashed ${dragOver ? 'rgba(240,115,22,0.4)' : 'rgba(255,255,255,0.14)'}` }}
+        } ${dragOver ? 'ceramic-dropzone--active' : ''}`}
       >
         {loading ? (
           <div className="spinner" />
         ) : (
-          <div className="w-9 h-9 rounded-lg bg-white/[0.07] border border-white/[0.12] flex items-center justify-center mb-2">
+          <div className="ceramic-pad flex items-center justify-center mb-2" style={{ width: 36, height: 36, borderRadius: 12 }}>
             <Upload size={16} className="text-surface-500" />
           </div>
         )}
@@ -279,17 +262,17 @@ export function ImageResult({ image, text, filename = 'generated.png' }) {
         <div className="relative group cursor-pointer" onClick={() => setLightboxOpen(true)}>
           <img src={imgSrc} alt="Generated" className="w-full" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300" />
-          <div className="absolute top-3 right-3 rounded-lg p-2 opacity-0 group-hover:opacity-100 transition-all duration-200"
-            style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}
-          >
-            <Maximize2 size={14} className="text-white" />
+          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-200">
+            <span className="c-brand-dot" style={{ width: 30, height: 30, borderRadius: 10, boxShadow: 'var(--primary-raise)' }}>
+              <Maximize2 size={14} />
+            </span>
           </div>
         </div>
-        <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: '1px solid rgba(255,255,255,0.14)' }}>
+        <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: '1px solid var(--divider)' }}>
           {text && <p className="text-[11px] text-surface-500 truncate flex-1 mr-3">{text}</p>}
           <button
             onClick={(e) => { e.stopPropagation(); downloadImage(image.base64, image.mimeType, filename); }}
-            className="btn-ghost px-3 py-1.5 rounded-lg text-white text-[11px] font-semibold flex items-center gap-1.5 shrink-0"
+            className="c-btn c-btn--ceramic c-btn--sm shrink-0"
           >
             <Download size={12} /> Save
           </button>
@@ -303,16 +286,10 @@ export function ImageResult({ image, text, filename = 'generated.png' }) {
 export function ErrorBanner({ error, onDismiss }) {
   if (!error) return null;
   return (
-    <div className="flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] animate-slide-up mb-4"
-      style={{ 
-        background: 'rgba(220,38,38,0.06)', 
-        border: '1px solid rgba(220,38,38,0.12)',
-        color: '#f87171'
-      }}
-    >
+    <div className="ceramic-pad error-banner flex items-center gap-3 text-[13px] animate-slide-up mb-4">
       <AlertCircle size={15} className="shrink-0" />
       <span className="flex-1">{error}</span>
-      <button onClick={onDismiss} className="text-[11px] opacity-50 hover:opacity-100 font-semibold transition-opacity">Dismiss</button>
+      <button onClick={onDismiss} className="c-btn c-btn--ghost c-btn--sm shrink-0">Dismiss</button>
     </div>
   );
 }
@@ -349,19 +326,12 @@ export function SkeletonImage({ aspectRatio = '16/9', className = '' }) {
 export function Toast({ message, visible, onHide }) {
   if (!visible) return null;
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[900] text-white text-[13px] font-semibold px-5 py-3 rounded-xl animate-slide-up flex items-center gap-3"
-      style={{ 
-        background: 'rgba(22,22,22,0.92)', 
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(16,185,129,0.25)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
-      }}
-    >
-      <div className="w-5 h-5 rounded-full bg-accent/15 flex items-center justify-center">
-        <Check size={11} className="text-accent" />
-      </div>
+    <div className="ceramic-pad app-toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[900] animate-slide-up flex items-center gap-3">
+      <span className="c-brand-dot shrink-0" style={{ width: 22, height: 22, borderRadius: 8 }}>
+        <Check size={11} />
+      </span>
       {message}
-      <button onClick={onHide} aria-label="Dismiss notification" className="text-surface-500 hover:text-white transition-colors ml-1">
+      <button onClick={onHide} aria-label="Dismiss notification" className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
         <X size={13} />
       </button>
     </div>

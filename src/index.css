@@ -341,6 +341,156 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 .control-card:hover {
   background: var(--pad-hover);
 }
+
+/* ── Ceramic Surface Helpers ────────────────────────
+   Bridge helpers for surfaces that are not one of the pack's own component
+   types (list rows, dropzones, floating canvas bars) but speak the same
+   pad / milled-well vocabulary. Selectors are doubled so they win over the
+   unlayered pack stylesheet, which loads after this file. */
+.ceramic-pad {
+  background: var(--pad);
+  border-radius: 18px;
+  box-shadow: var(--raise-sm);
+}
+.ceramic-well {
+  background: var(--well);
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  box-shadow: var(--recess);
+}
+.ceramic-well.ceramic-dropzone {
+  padding: 18px 14px;
+  border-style: dashed;
+  color: var(--fg-secondary);
+  transition: background 150ms ease, color 150ms ease;
+}
+.ceramic-well.ceramic-dropzone:hover {
+  background: var(--pad);
+  color: var(--fg);
+}
+.control-card .section-label { margin-bottom: 0; }
+
+/* Milled segment controls stretch across a card */
+.c-segment.segment-full {
+  display: flex;
+  width: 100%;
+}
+.segment-full .c-seg-btn {
+  flex: 1;
+  padding: 7px 8px;
+  text-align: center;
+}
+.c-seg-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Project bar (pack header bar, compact) */
+.c-header-bar.project-bar {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.c-header-bar.project-bar .c-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+}
+.c-header-bar.project-bar .c-input {
+  padding: 8px 11px;
+  font-size: 0.82rem;
+}
+
+/* Reference rows (milled well) */
+.ceramic-well.ref-row { padding: 10px 12px; }
+.ref-row .c-input {
+  padding: 6px 10px;
+}
+
+/* Flat icon buttons for row actions */
+.c-btn.ceramic-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+/* Layer tiles inside the Layers card */
+.ceramic-pad.layer-tile {
+  padding: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 150ms ease, box-shadow 140ms ease;
+}
+.ceramic-pad.layer-tile--selected {
+  box-shadow: var(--recess), inset 0 0 0 1.5px var(--fg-muted);
+}
+.ceramic-pad.layer-tile--hidden {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.ceramic-well.layer-panel {
+  margin: 0 10px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.slider-row .c-slider {
+  flex: 1;
+  width: auto;
+}
+:root:not([data-theme="light"]) .c-slider::-webkit-slider-thumb {
+  background: var(--primary-bg);
+}
+
+/* Floating canvas bars (pack nav wells) */
+.c-nav-well.canvas-mode-toolbar,
+.c-nav-well.paint-controls-bar {
+  gap: 4px;
+  padding: 5px;
+  max-width: calc(100vw - 24px);
+}
+.c-nav-btn.canvas-tool-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+}
+.c-nav-btn.canvas-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.paint-controls-bar .c-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.paint-controls-bar .c-slider {
+  width: 58px;
+  flex: none;
+  height: 6px;
+}
+.paint-controls-bar .c-slider::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+}
+.divider-vertical {
+  width: 1px;
+  height: 22px;
+  background: var(--divider);
+  flex-shrink: 0;
+}
+.ceramic-pad.paint-hint {
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  max-width: 92vw;
+  text-align: center;
+}
 .studio-preview {
   flex: 1;
   overflow-y: auto;
@@ -798,7 +948,6 @@ input[type="color"]::-webkit-color-swatch {
   border-radius: 22px;
   box-shadow: var(--raise);
 }
-
 /* ── Light Mode Override System (Kiln Porcelain) ── */
 [data-theme="light"] {
   color-scheme: light;

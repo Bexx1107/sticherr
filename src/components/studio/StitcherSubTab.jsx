@@ -1414,11 +1414,11 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
       </div>
 
       <div className="studio-controls">
-        {/* Project Bar */}
-        <div className="control-section-config flex items-center gap-2 rounded-xl border border-mint/25 bg-slate-950/80 px-3 py-2 shadow-lg">
+        {/* Project Bar (pack: ceramic header bar with milled input well) */}
+        <div className="control-section-config c-header-bar project-bar">
             <button
               onClick={() => setShowProjectBrowser(true)}
-              className="p-2 rounded-lg text-surface-300 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer border border-white/10 shrink-0"
+              className="c-orb"
               title="Browse projects"
             >
               <FolderOpen size={14} />
@@ -1426,12 +1426,12 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             <input
               value={project.projectName}
               onChange={e => project.renameProject(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg bg-transparent text-sm font-semibold text-white placeholder:text-surface-600 focus:bg-black/30 outline-none transition-all min-w-0"
+              className="c-input flex-1 min-w-0 font-semibold"
               placeholder="Project name..."
             />
             <button
               onClick={resetAll}
-              className="p-2 rounded-lg text-surface-400 hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer shrink-0"
+              className="c-orb"
               title="New project (Reset all)"
             >
               <RotateCcw size={13} />
@@ -1444,7 +1444,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             <button
               onClick={() => project.saveProject().catch(() => {})}
               disabled={project.isSaving}
-              className="btn-mint flex items-center gap-1.5 text-xs font-bold cursor-pointer shrink-0 !px-3 !py-2"
+              className="c-btn c-btn--primary c-btn--sm shrink-0"
               title="Save project (Ctrl+S)"
             >
               <Save size={13} /> Save
@@ -1468,7 +1468,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {/* Card 1: Project & Image Setup */}
         <div className="control-card control-section-config">
-          <h3 className="text-[11px] font-bold text-surface-300 uppercase tracking-wider">Upload</h3>
+          <h3 className="section-label">Upload</h3>
           
           {/* Source Image Upload */}
           <div className="space-y-m3-xs">
@@ -1479,14 +1479,10 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
           {/* Selection Ratio */}
           <div className="space-y-m3-xs">
 
-            <div className="grid grid-cols-2 gap-m3-sm">
+            <div className="c-segment segment-full">
               {['1:1', '16:9'].map(r => (
-                <button key={r} onClick={() => { setAspectMode(r); setSelection(null); }}
-                  className={`py-m3-sm rounded-lg border transition-all duration-150 text-xs font-bold cursor-pointer ${
-                    aspectMode === r 
-                      ? 'bg-mint/20 border-mint text-white shadow-[0_0_10px_rgba(52,211,153,0.15)]' 
-                      : 'bg-slate-900 border-white/10 text-surface-300 hover:bg-slate-800 hover:border-white/20 hover:text-white'
-                  }`}>
+                <button key={r} type="button" aria-pressed={aspectMode === r} onClick={() => { setAspectMode(r); setSelection(null); }}
+                  className="c-seg-btn">
                   {r === '1:1' ? '■ 1:1 Square' : '▬ 16:9 Wide'}
                 </button>
               ))}
@@ -1497,7 +1493,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {/* Card 2: Edit Operations */}
         <div className="control-card control-section-config">
-          <h3 className="text-[11px] font-bold text-surface-300 uppercase tracking-wider">Prompt</h3>
+          <h3 className="section-label">Prompt</h3>
 
           {/* Edit Prompt */}
           <div className="space-y-m3-xs">
@@ -1518,15 +1514,15 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             {entityRefs.length > 0 && (
               <div className="space-y-m3-sm mb-m3-sm">
                 {entityRefs.map((ref, i) => (
-                  <div key={i} className="flex items-start gap-m3-sm p-m3-sm rounded-lg bg-black/30 border border-white/10">
-                    <img src={`data:${ref.mimeType};base64,${ref.base64}`} alt="" className="w-10 h-10 rounded object-cover shrink-0 border border-white/10" />
+                  <div key={i} className="ceramic-well ref-row flex items-start gap-m3-sm">
+                    <img src={`data:${ref.mimeType};base64,${ref.base64}`} alt="" className="w-10 h-10 rounded object-cover shrink-0" />
                     <div className="flex-1 min-w-0 space-y-m3-xs">
                       <input value={ref.name || ''} onChange={e => updateRefName(i, e.target.value)}
-                        placeholder="Name (use @name)" className="w-full bg-slate-900 border border-white/10 rounded px-2 py-1 text-xs text-white outline-none focus:border-mint/50 font-mono" />
+                        placeholder="Name (use @name)" className="c-input font-mono text-xs" />
                       <input value={ref.instruction || ''} onChange={e => updateRefInstruction(i, e.target.value)}
-                        placeholder="Instruction (optional)" className="w-full bg-slate-900 border border-white/10 rounded px-2 py-1 text-[11px] text-surface-300 outline-none focus:border-mint/50" />
+                        placeholder="Instruction (optional)" className="c-input text-[11px]" />
                     </div>
-                    <button onClick={() => removeRef(i)} className="shrink-0 p-1.5 rounded-lg hover:bg-red-500/10 text-surface-400 hover:text-red-400 transition-colors cursor-pointer border border-transparent hover:border-red-500/20">
+                    <button onClick={() => removeRef(i)} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Remove reference">
                       <X size={14} />
                     </button>
                   </div>
@@ -1534,7 +1530,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               </div>
             )}
             {entityRefs.length < 10 && (
-              <label className="flex items-center justify-center gap-m3-sm py-m3-md rounded-xl bg-slate-900 border border-dashed border-white/15 cursor-pointer hover:border-mint/40 hover:bg-mint/5 hover:text-white transition-all text-xs text-surface-400 font-medium">
+              <label className="ceramic-well ceramic-dropzone flex items-center justify-center gap-m3-sm cursor-pointer text-xs text-surface-400 font-medium">
                 <ImagePlus size={16} className="text-mint" /> Add Reference Image
                 <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                   const file = e.target.files?.[0];
@@ -1550,21 +1546,17 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {/* Card 3: Model, Quality & Execution */}
         <div className="control-card control-section-config">
-          <h3 className="text-[11px] font-bold text-surface-300 uppercase tracking-wider">Generate</h3>
+          <h3 className="section-label">Generate</h3>
 
           {/* Model */}
           <div className="space-y-m3-xs">
 
-            <div className="grid grid-cols-3 gap-m3-sm">
+            <div className="c-segment segment-full">
               {Object.entries(MODELS).map(([k, m]) => {
                 const d = MODEL_DISPLAY[k] || {};
                 return (
-                  <button key={k} onClick={() => setModelKey(k)}
-                    className={`flex items-center justify-center gap-m3-xs py-m3-md rounded-lg border transition-all duration-150 text-[13px] font-bold cursor-pointer ${
-                      modelKey === k 
-                        ? 'bg-mint/20 border-mint text-white shadow-[0_0_10px_rgba(52,211,153,0.15)]' 
-                        : 'bg-slate-900 border-white/10 text-surface-300 hover:bg-slate-800 hover:border-white/20 hover:text-white'
-                    }`}>
+                  <button key={k} type="button" aria-pressed={modelKey === k} onClick={() => setModelKey(k)}
+                    className="c-seg-btn">
                     <span className="text-sm">{d.emoji}</span>{d.label || m.label}
                   </button>
                 );
@@ -1575,15 +1567,11 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
           {/* Resolution */}
           <div className="space-y-m3-xs">
 
-            <div className="grid grid-cols-4 gap-m3-sm">
+            <div className="c-segment segment-full">
               {[{ key: 'auto', label: 'Auto' }, { key: '1K', label: '1K' }, { key: '2K', label: '2K' }, { key: '4K', label: '4K' }].map(r => (
-                <button key={r.key} onClick={() => setResolution(r.key)}
+                <button key={r.key} type="button" aria-pressed={resolution === r.key} onClick={() => setResolution(r.key)}
                   disabled={modelKey === 'standard' && r.key !== 'auto'}
-                  className={`py-m3-sm rounded-lg border text-xs font-bold transition-all duration-150 cursor-pointer ${
-                    resolution === r.key
-                      ? 'bg-mint/20 border-mint text-white shadow-[0_0_10px_rgba(52,211,153,0.15)]'
-                      : 'bg-slate-900 border-white/10 text-surface-400 hover:bg-slate-800 hover:border-white/20 hover:text-white disabled:opacity-20 disabled:pointer-events-none'
-                  }`}>
+                  className="c-seg-btn">
                   {r.label}
                 </button>
               ))}
@@ -1600,7 +1588,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {/* Card 4: Layers Manager */}
         <div className="control-card control-section-layers">
-          <div className="flex items-center justify-between"><h3 className="text-[11px] font-bold text-surface-300 uppercase tracking-wider">Layers</h3><span className="text-[10px] text-surface-500 font-medium">{layers.length}</span></div>
+          <div className="flex items-center justify-between"><h3 className="section-label">Layers</h3><span className="c-badge">{layers.length}</span></div>
 
           {layers.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-m3-lg text-center text-surface-500 space-y-m3-xs">
@@ -1622,14 +1610,12 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                   return (
                     <div key={layer.id}
                       onClick={() => { setSelectedLayerId(layer.id); setExpandedLayerId(prev => prev === layer.id ? null : layer.id); if (canvasMode !== 'paint') setCanvasMode('transform'); }}
-                      className={`rounded-xl border transition-all cursor-pointer overflow-hidden ${
-                        isSelected
-                          ? 'bg-blue-500/[0.12] border-blue-500/50 ring-1 ring-blue-500/30'
-                          : layer.visible ? 'bg-slate-900 border-white/10' : 'bg-slate-900/40 border-white/5 opacity-55'
+                      className={`ceramic-pad layer-tile overflow-hidden ${
+                        isSelected ? 'layer-tile--selected' : layer.visible ? '' : 'layer-tile--hidden'
                       }`}>
                       <div className="flex items-center gap-m3-sm px-m3-md py-m3-sm">
                         {/* Visibility */}
-                        <button onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id); }} className="shrink-0 p-1.5 rounded-lg hover:bg-white/[0.10] border border-transparent hover:border-white/10 transition-all cursor-pointer" title={layer.visible ? 'Hide layer' : 'Show layer'}>
+                        <button onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id); }} className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title={layer.visible ? 'Hide layer' : 'Show layer'}>
                           {layer.visible ? <Eye size={14} className="text-mint" /> : <EyeOff size={14} className="text-surface-500" />}
                         </button>
                         {/* Name */}
@@ -1640,19 +1626,19 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                         {/* Controls */}
                         <div className="flex items-center gap-0.5" onClick={e => e.stopPropagation()}>
                           <button onClick={() => moveLayer(layer.id, 1)} disabled={actualIdx >= layers.length - 1}
-                            className="shrink-0 p-1 rounded-md hover:bg-white/[0.10] text-surface-400 hover:text-white transition-all disabled:opacity-20 cursor-pointer" title="Move up">
+                            className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Move up">
                             <ChevronUp size={14} />
                           </button>
                           <button onClick={() => moveLayer(layer.id, -1)} disabled={actualIdx <= 0}
-                            className="shrink-0 p-1 rounded-md hover:bg-white/[0.10] text-surface-400 hover:text-white transition-all disabled:opacity-20 cursor-pointer" title="Move down">
+                            className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Move down">
                             <ChevronDown size={14} />
                           </button>
                           <button onClick={() => handleRegen(layer.id)} disabled={isRegen}
-                            className="shrink-0 p-1 rounded-md hover:bg-white/[0.10] text-surface-400 hover:text-mint transition-all cursor-pointer" title="Regenerate">
+                            className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Regenerate">
                             <RefreshCw size={13} className={isRegen ? 'animate-spin' : ''} />
                           </button>
                           <button onClick={() => deleteLayer(layer.id)}
-                            className="shrink-0 p-1 rounded-md hover:bg-white/[0.10] text-surface-400 hover:text-red-400 transition-all cursor-pointer" title="Delete">
+                            className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Delete">
                             <Trash2 size={13} />
                           </button>
                         </div>
@@ -1660,21 +1646,21 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
                       {/* Per-layer feather + opacity sliders */}
                       {isExpanded && (
-                        <div className="space-y-m3-xs px-m3-md pb-m3-sm border-t border-white/[0.04] pt-m3-xs bg-black/20">
-                          <div className="flex items-center gap-m3-sm">
+                        <div className="ceramic-well layer-panel space-y-m3-xs">
+                          <div className="slider-row">
                             <span className="text-[10px] font-medium text-surface-400 w-12">Feather</span>
                             <input type="range" min={0} max={60} step={1} value={layer.featherRadius}
                               onChange={e => updateLayerFeather(layer.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
-                              className="flex-1 accent-mint h-1 cursor-pointer" />
+                              className="c-slider" />
                             <span className="text-[10px] font-mono text-surface-300 w-8 text-right">{layer.featherRadius}px</span>
                           </div>
-                          <div className="flex items-center gap-m3-sm">
+                          <div className="slider-row">
                             <span className="text-[10px] font-medium text-surface-400 w-12">Opacity</span>
                             <input type="range" min={0} max={100} step={1} value={layer.opacity ?? 100}
                               onChange={e => updateLayerOpacity(layer.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
-                              className="flex-1 accent-accent h-1 cursor-pointer" />
+                              className="c-slider" />
                             <span className="text-[10px] font-mono text-surface-300 w-8 text-right">{layer.opacity ?? 100}%</span>
                           </div>
                         </div>
@@ -1684,8 +1670,8 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                       
                       {/* Mask indicator + reset */}
                       {layerMasksRef.current[layer.id] && layer.visible && (
-                        <div className="px-m3-md pb-m3-sm bg-black/20 border-t border-white/[0.04] pt-m3-xs flex items-center gap-m3-xs">
-                          <span className="text-[10px] text-purple-400 flex items-center gap-m3-xs font-semibold"><EyeOff size={10} /> Active Mask Applied</span>
+                        <div className="ceramic-well layer-panel flex items-center gap-m3-xs">
+                          <span className="text-[10px] text-surface-400 flex items-center gap-m3-xs font-semibold"><EyeOff size={10} /> Active Mask Applied</span>
                           <button onClick={(e) => {
                             e.stopPropagation();
                             pushPaintUndo();
@@ -1693,7 +1679,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                             recompose(layers);
                             project.markDirty();
                           }}
-                            className="text-[10px] font-bold text-surface-450 hover:text-white ml-auto transition-colors cursor-pointer">
+                            className="text-[10px] font-bold text-surface-400 hover:text-white ml-auto transition-colors cursor-pointer">
                             Reset Mask
                           </button>
                         </div>
@@ -1715,20 +1701,16 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
       {/* Right Panel — Canvas */}
       <div className={`studio-preview relative ${theme === 'light' ? 'canvas-light' : ''}`} ref={containerRef}>
-        {/* Canvas Mode Toolbar */}
+        {/* Canvas Mode Toolbar (pack: milled nav well with ceramic pads) */}
         {currentImage && (
-          <div className="canvas-mode-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-center rounded-2xl border shadow-2xl max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar"
-            style={{ gap: '6px', padding: '8px 14px', background: 'var(--color-surface-950)', borderColor: 'rgba(16,185,129,0.18)', backdropFilter: 'blur(16px)' }}
+          <div className="c-nav-well canvas-mode-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar"
+            role="toolbar" aria-label="Canvas tools"
           >
             <button
               onClick={() => { setCanvasMode('select'); setSelectedLayerId(null); }}
               title="Select"
-              className={`flex items-center justify-center rounded-xl transition-all cursor-pointer ${
-                canvasMode === 'select'
-                  ? 'bg-mint/20 text-mint border border-mint/50 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 border border-transparent'
-              }`}
-              style={{ width: '36px', height: '36px' }}
+              aria-pressed={canvasMode === 'select'}
+              className="c-nav-btn"
             >
               <MousePointer2 size={16} />
             </button>
@@ -1736,52 +1718,41 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <button
                 onClick={() => setCanvasMode('transform')}
                 title="Transform"
-                className={`flex items-center justify-center rounded-xl transition-all cursor-pointer ${
-                  canvasMode === 'transform'
-                    ? 'bg-blue-500/20 text-blue-300 border border-blue-500/50 shadow-sm'
-                    : 'text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 border border-transparent'
-                }`}
-                style={{ width: '36px', height: '36px' }}
+                aria-pressed={canvasMode === 'transform'}
+                className="c-nav-btn"
               >
                 <Move size={16} />
               </button>
             )}
-            <div style={{ width: '1px', height: '24px', background: 'var(--color-surface-600)', opacity: 0.2, margin: '0 2px' }} />
+            <div className="divider-vertical" />
             <button
               onClick={() => setCanvasMode('paint')}
               title="Paint"
-              className={`flex items-center justify-center rounded-xl transition-all cursor-pointer ${
-                canvasMode === 'paint'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 shadow-sm'
-                  : 'text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 border border-transparent'
-              }`}
-              style={{ width: '36px', height: '36px' }}
+              aria-pressed={canvasMode === 'paint'}
+              className="c-nav-btn"
             >
               <Paintbrush size={16} />
             </button>
-            <div style={{ width: '1px', height: '24px', background: 'var(--color-surface-600)', opacity: 0.2, margin: '0 2px' }} />
+            <div className="divider-vertical" />
             {/* Zoom Controls */}
             <div className="flex items-center" style={{ gap: '4px' }}>
               <button onClick={handleZoomOut}
-                className="flex items-center justify-center rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 transition-all cursor-pointer"
-                style={{ width: '32px', height: '32px' }}
+                className="c-nav-btn canvas-tool-btn"
                 title="Zoom out"
               >
                 <ZoomOut size={15} />
               </button>
-              <span className="text-[11px] font-semibold font-mono text-surface-300 text-center select-none" style={{ minWidth: '42px' }}>
+              <span className="c-badge tabular-nums text-center select-none" style={{ minWidth: '46px' }}>
                 {Math.round(zoomLevel * 100)}%
               </span>
               <button onClick={handleZoomIn}
-                className="flex items-center justify-center rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 transition-all cursor-pointer"
-                style={{ width: '32px', height: '32px' }}
+                className="c-nav-btn canvas-tool-btn"
                 title="Zoom in"
               >
                 <ZoomIn size={15} />
               </button>
               <button onClick={handleZoomFit}
-                className="flex items-center justify-center rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 transition-all cursor-pointer"
-                style={{ width: '32px', height: '32px' }}
+                className="c-nav-btn canvas-tool-btn"
                 title="Fit to screen"
               >
                 <Maximize size={15} />
@@ -1790,61 +1761,46 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
           </div>
         )}
 
-        {/* Paint Controls Bar */}
+        {/* Paint Controls Bar (pack: milled nav well with ceramic pads) */}
         {currentImage && canvasMode === 'paint' && (
-          <div className="paint-controls-bar absolute z-10 flex items-center rounded-xl border shadow-xl max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar"
-            style={{ top: '64px', left: '50%', transform: 'translateX(-50%)', gap: '8px', padding: '6px 12px', background: 'var(--color-surface-950)', borderColor: 'rgba(16,185,129,0.12)', backdropFilter: 'blur(12px)' }}
+          <div className="c-nav-well paint-controls-bar absolute z-10 max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar"
+            style={{ top: '64px', left: '50%', transform: 'translateX(-50%)' }}
+            role="toolbar" aria-label="Paint tools"
           >
             {/* Tool toggle */}
-            <div className="flex items-center rounded-lg" style={{ gap: '2px', padding: '3px', background: 'var(--color-surface-900)' }}>
-              <button onClick={() => setPaintTool('brush')}
-                className={`flex items-center rounded-md text-[10px] font-bold transition-all cursor-pointer ${
-                  paintTool === 'brush' ? 'bg-amber-500/20 text-amber-400' : 'text-surface-400 hover:text-surface-100'
-                }`}
-                style={{ gap: '4px', padding: '5px 8px' }}>
-                <Paintbrush size={11} /> Brush
-              </button>
-              <button onClick={() => setPaintTool('eraser')}
-                className={`flex items-center rounded-md text-[10px] font-bold transition-all cursor-pointer ${
-                  paintTool === 'eraser' ? 'bg-red-500/20 text-red-400' : 'text-surface-400 hover:text-surface-100'
-                }`}
-                style={{ gap: '4px', padding: '5px 8px' }}>
-                <Eraser size={11} /> Eraser
-              </button>
-            </div>
+            <button onClick={() => setPaintTool('brush')}
+              aria-pressed={paintTool === 'brush'}
+              className="c-seg-btn paint-seg-btn">
+              <Paintbrush size={11} /> Brush
+            </button>
+            <button onClick={() => setPaintTool('eraser')}
+              aria-pressed={paintTool === 'eraser'}
+              className="c-seg-btn paint-seg-btn">
+              <Eraser size={11} /> Eraser
+            </button>
 
             {/* Mask tools divider */}
-            <div style={{ width: '1px', height: '20px', background: 'var(--color-surface-600)', opacity: 0.2 }} />
-            <div className="flex items-center rounded-lg" style={{ gap: '2px', padding: '3px', background: 'var(--color-surface-900)' }}>
-              <button onClick={() => setPaintTool('mask')}
-                title="Erase parts of selected layer"
-                className={`flex items-center rounded-md text-[10px] font-bold transition-all cursor-pointer ${
-                  paintTool === 'mask' ? 'bg-purple-500/20 text-purple-400' : 'text-surface-400 hover:text-surface-100'
-                }`}
-                style={{ gap: '4px', padding: '5px 8px' }}>
-                <EyeOff size={11} /> Mask
-              </button>
-              <button onClick={() => setPaintTool('unmask')}
-                title="Restore masked parts of selected layer"
-                className={`flex items-center rounded-md text-[10px] font-bold transition-all cursor-pointer ${
-                  paintTool === 'unmask' ? 'bg-green-500/20 text-green-400' : 'text-surface-400 hover:text-surface-100'
-                }`}
-                style={{ gap: '4px', padding: '5px 8px' }}>
-                <Eye size={11} /> Unmask
-              </button>
-            </div>
+            <div className="divider-vertical" />
+            <button onClick={() => setPaintTool('mask')}
+              title="Erase parts of selected layer"
+              aria-pressed={paintTool === 'mask'}
+              className="c-seg-btn paint-seg-btn">
+              <EyeOff size={11} /> Mask
+            </button>
+            <button onClick={() => setPaintTool('unmask')}
+              title="Restore masked parts of selected layer"
+              aria-pressed={paintTool === 'unmask'}
+              className="c-seg-btn paint-seg-btn">
+              <Eye size={11} /> Unmask
+            </button>
 
             {(paintTool === 'mask' || paintTool === 'unmask') && (
               <>
-                <div style={{ width: '1px', height: '20px', background: 'var(--color-surface-600)', opacity: 0.2 }} />
+                <div className="divider-vertical" />
                 <button onClick={() => setShowMaskOverlay(!showMaskOverlay)}
                   title="Toggle red overlay of masked areas (Quick Mask mode)"
-                  className={`flex items-center rounded-lg text-[10px] font-bold transition-all border cursor-pointer ${
-                    showMaskOverlay
-                      ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                      : 'text-surface-400 border-transparent hover:text-surface-100'
-                  }`}
-                  style={{ gap: '5px', padding: '5px 8px' }}>
+                  aria-pressed={showMaskOverlay}
+                  className="c-seg-btn paint-seg-btn">
                   <span className={`w-2 h-2 rounded-full transition-all ${
                     showMaskOverlay ? 'bg-red-500 animate-pulse' : 'bg-surface-500'
                   }`} />
@@ -1854,14 +1810,14 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             )}
 
             {/* Divider */}
-            <div style={{ width: '1px', height: '20px', background: 'var(--color-surface-600)', opacity: 0.2 }} />
+            <div className="divider-vertical" />
 
             {/* Color picker */}
             {paintTool === 'brush' && (
               <label className="flex items-center cursor-pointer">
                 <input type="color" value={brushColor} onChange={e => setBrushColor(e.target.value)}
                   className="w-7 h-7 rounded-lg cursor-pointer bg-transparent"
-                  style={{ appearance: 'none', WebkitAppearance: 'none', padding: 0, border: '1.5px solid var(--color-surface-600)' }} />
+                  style={{ appearance: 'none', WebkitAppearance: 'none', padding: 0, border: '1.5px solid var(--divider)' }} />
               </label>
             )}
 
@@ -1870,7 +1826,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <Circle size={10} className="text-surface-500" />
               <input type="range" min={1} max={100} step={1} value={brushSize}
                 onChange={e => setBrushSize(Number(e.target.value))}
-                className="w-16 accent-amber-400 h-1 cursor-pointer" />
+                className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-6 text-right">{brushSize}</span>
             </div>
 
@@ -1879,7 +1835,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <span className="text-[9px] text-surface-500 font-medium">Op</span>
               <input type="range" min={1} max={100} step={1} value={brushOpacity}
                 onChange={e => setBrushOpacity(Number(e.target.value))}
-                className="w-14 accent-amber-400 h-1 cursor-pointer" />
+                className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-7 text-right">{brushOpacity}%</span>
             </div>
 
@@ -1888,39 +1844,33 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <span className="text-[9px] text-surface-500 font-medium">Hd</span>
               <input type="range" min={0} max={100} step={5} value={brushHardness}
                 onChange={e => setBrushHardness(Number(e.target.value))}
-                className="w-12 accent-amber-400 h-1 cursor-pointer" />
+                className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-7 text-right">{brushHardness}%</span>
             </div>
 
             {/* Divider */}
-            <div style={{ width: '1px', height: '20px', background: 'var(--color-surface-600)', opacity: 0.2 }} />
+            <div className="divider-vertical" />
 
             {/* Undo / Redo / Clear */}
             <button onClick={paintUndo} disabled={undoStackRef.current.length === 0}
-              className="flex items-center justify-center rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 disabled:opacity-30 transition-colors cursor-pointer"
-              style={{ width: '28px', height: '28px' }} title="Undo (Ctrl+Z)">
+              className="c-nav-btn canvas-tool-btn" title="Undo (Ctrl+Z)">
               <Undo size={13} />
             </button>
             <button onClick={paintRedo} disabled={redoStackRef.current.length === 0}
-              className="flex items-center justify-center rounded-lg text-surface-400 hover:text-surface-100 hover:bg-surface-800/40 disabled:opacity-30 transition-colors cursor-pointer"
-              style={{ width: '28px', height: '28px' }} title="Redo (Ctrl+Y)">
+              className="c-nav-btn canvas-tool-btn" title="Redo (Ctrl+Y)">
               <Redo size={13} />
             </button>
             <button onClick={clearPaintOverlay}
-              className="flex items-center justify-center rounded-lg text-surface-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-              style={{ width: '28px', height: '28px' }} title="Clear paint overlay">
+              className="c-nav-btn canvas-tool-btn" title="Clear paint overlay">
               <Trash2 size={13} />
             </button>
           </div>
         )}
 
-        {/* Mask tool hint */}
+        {/* Mask tool hint (ceramic pad) */}
         {currentImage && canvasMode === 'paint' && (paintTool === 'mask' || paintTool === 'unmask') && (
-          <div className={`absolute z-10 left-1/2 -translate-x-1/2 px-m3-md py-m3-xs rounded-lg text-[10px] font-semibold shadow-md backdrop-blur-md ${
-            selectedLayerId
-              ? 'bg-purple-950/90 text-purple-200 border border-purple-500/30'
-              : 'bg-red-950/90 text-red-200 border border-red-500/30'
-          }`} style={{ top: canvasMode === 'paint' ? '6.5rem' : '5rem' }}>
+          <div className="ceramic-pad paint-hint absolute z-10 left-1/2 -translate-x-1/2"
+            style={{ top: canvasMode === 'paint' ? '6.5rem' : '5rem' }}>
             {selectedLayerId
               ? `${paintTool === 'mask' ? '🎭 Masking' : '✨ Unmasking'}: Layer ${layers.findIndex(l => l.id === selectedLayerId) + 1} — click layer in panel to switch`
               : '⚠ Select a layer in the panel to use mask tools'
