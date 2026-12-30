@@ -1377,46 +1377,40 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
   // ── Render ──
   return (
     <div className={`studio-split mobile-tab-${mobileTab}`}>
-      {/* Mobile Tab Switcher */}
-      <div className="mobile-stitcher-tabs flex md:hidden items-center justify-between border-b border-white/[0.08] bg-surface-950 px-2 py-1.5 shrink-0 z-20">
-        <button
-          onClick={() => setMobileTab('canvas')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            mobileTab === 'canvas' 
-              ? 'bg-mint/20 text-white border border-mint/40 shadow-sm' 
-              : 'text-surface-400 hover:text-surface-200 border border-transparent'
-          }`}
-        >
-          <MousePointer2 size={13} />
-          <span>Canvas</span>
-        </button>
-        <button
-          onClick={() => setMobileTab('controls')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            mobileTab === 'controls' 
-              ? 'bg-mint/20 text-white border border-mint/40 shadow-sm' 
-              : 'text-surface-400 hover:text-surface-200 border border-transparent'
-          }`}
-        >
-          <Scissors size={13} />
-          <span>Controls</span>
-        </button>
-        <button
-          onClick={() => setMobileTab('layers')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            mobileTab === 'layers' 
-              ? 'bg-mint/20 text-white border border-mint/40 shadow-sm' 
-              : 'text-surface-400 hover:text-surface-200 border border-transparent'
-          }`}
-        >
-          <Layers size={13} />
-          <span>Layers</span>
-          {layers.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-mint text-surface-950 text-[10px] font-extrabold ml-1">
-              {layers.length}
-            </span>
-          )}
-        </button>
+      {/* Mobile Tab Switcher (pack: milled nav well) */}
+      <div className="mobile-stitcher-tabs shrink-0 z-20">
+        <nav className="c-nav-well" aria-label="Workspace views">
+          <button
+            type="button"
+            onClick={() => setMobileTab('canvas')}
+            className="c-nav-btn"
+            aria-current={mobileTab === 'canvas' ? 'page' : undefined}
+          >
+            <MousePointer2 size={13} />
+            <span>Canvas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('controls')}
+            className="c-nav-btn"
+            aria-current={mobileTab === 'controls' ? 'page' : undefined}
+          >
+            <Scissors size={13} />
+            <span>Controls</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('layers')}
+            className="c-nav-btn"
+            aria-current={mobileTab === 'layers' ? 'page' : undefined}
+          >
+            <Layers size={13} />
+            <span>Layers</span>
+            {layers.length > 0 && (
+              <span className="c-badge">{layers.length}</span>
+            )}
+          </button>
+        </nav>
       </div>
 
       <div className="studio-controls">

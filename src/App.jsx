@@ -77,14 +77,14 @@ export default function App() {
       {/* Mobile Drawer Backdrop */}
       {!isSidebarCollapsed && (
         <div 
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-black/55 z-30 md:hidden"
           onClick={() => setIsSidebarCollapsed(true)}
         />
       )}
 
       {/* Sidebar */}
       <aside 
-        className="sidebar-panel shrink-0 flex flex-col z-40 border-r border-white/[0.08] relative transition-all duration-300 ease-in-out"
+        className="sidebar-panel shrink-0 flex flex-col z-40 relative transition-all duration-300 ease-in-out"
         style={{ 
           width: isSidebarCollapsed ? '0px' : '280px'
         }}
@@ -101,29 +101,29 @@ export default function App() {
         {/* Sidebar Content (hidden when collapsed) */}
         <div className={`flex flex-col h-full w-[280px] overflow-hidden transition-opacity duration-200 ${isSidebarCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           {/* Brand */}
-          <div className="flex items-center justify-between px-5 py-4 shrink-0">
-            <div className="flex items-center" style={{ gap: '8px' }}>
+          <div className="item-left justify-between px-5 py-4 shrink-0" style={{ gap: '8px' }}>
+            <div className="item-left" style={{ gap: '8px' }}>
               <div className="c-brand-dot !w-8 !h-8 !rounded-[13px] !text-[13px] shrink-0" style={{ boxShadow: 'var(--primary-raise)' }}>
                 <Scissors size={16} />
               </div>
               <div>
-                <h1 className="text-base font-bold text-white tracking-tight leading-none">Sticherr</h1>
-                <p className="text-[10px] font-medium text-surface-500 mt-0.5 tracking-wide uppercase">Editor</p>
+                <h1 className="item-title text-base font-bold text-white tracking-tight leading-none">Sticherr</h1>
+                <p className="card-sub mt-0.5 tracking-wide uppercase">Editor</p>
               </div>
             </div>
 
             {/* Mobile Close Button */}
             <button
               onClick={() => setIsSidebarCollapsed(true)}
-              className="c-btn c-btn--ghost c-icon-pad ceramic-mobile-only !w-9 !h-9 !rounded-xl"
-              title="Close sidebar"
+              className="c-orb ceramic-mobile-only"
+              aria-label="Close sidebar"
             >
               <X size={18} />
             </button>
           </div>
 
           {/* Separator */}
-          <div className="h-px bg-white/[0.10]" style={{ margin: '12px 20px' }} />
+          <div className="divider" style={{ margin: '0 20px' }} />
 
           {/* Configurations */}
           <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
@@ -201,15 +201,18 @@ export default function App() {
             {!showGuide && (
               <button
                 onClick={() => { setShowGuide(true); localStorage.removeItem('dmd_guide_dismissed'); }}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] text-surface-400 hover:text-white hover:bg-white/[0.04] transition-all cursor-pointer"
+                className="c-side-btn"
               >
-                <HelpCircle size={13} className="text-mint" /> Show Guide
+                <span className="c-menu-left">
+                  <HelpCircle size={13} className="text-mint" />
+                  <span>Show Guide</span>
+                </span>
               </button>
             )}
           </div>
 
           {/* Footer */}
-          <div className="px-5 py-3 text-[10px] text-surface-500 font-medium select-none">
+          <div className="card-sub px-5 py-3 select-none">
             Sticherr v1.2
           </div>
         </div>
@@ -217,17 +220,17 @@ export default function App() {
 
       {/* Main Workspace */}
       <main className="main-workspace flex-1 flex flex-col min-h-0 relative z-10 w-full overflow-hidden">
-        {/* Mobile Header Bar */}
-        <header className="mobile-app-header flex md:hidden items-center justify-between px-4 py-2.5 bg-surface-950/90 backdrop-blur-md border-b border-white/[0.08] shrink-0 z-20">
-          <div className="flex items-center gap-2.5">
+        {/* Mobile Header Bar (pack: ceramic header bar) */}
+        <header className="c-header-bar mobile-app-header">
+          <div className="item-left" style={{ gap: '10px' }}>
             <button
               onClick={() => setIsSidebarCollapsed(false)}
-              className="c-btn c-btn--ceramic c-icon-pad"
+              className="c-orb"
               aria-label="Open settings menu"
             >
               <Menu size={18} />
             </button>
-            <div className="flex items-center gap-2">
+            <div className="item-left" style={{ gap: '8px' }}>
               <div className="c-brand-dot !w-6 !h-6 !rounded-lg !text-[11px] shrink-0">
                 <Scissors size={13} />
               </div>
@@ -236,7 +239,7 @@ export default function App() {
           </div>
           <button
             onClick={toggleTheme}
-            className="c-btn c-btn--ceramic c-icon-pad"
+            className="c-orb"
             aria-label="Toggle theme"
           >
             {theme === 'dark' ? <Sun size={15} className="text-mint" /> : <Moon size={15} className="text-mint" />}

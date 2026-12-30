@@ -698,8 +698,8 @@ input[type="color"]::-webkit-color-swatch {
     height: 100dvh !important;
     z-index: 50 !important;
     max-width: 85vw;
-    box-shadow: 20px 0 40px rgba(0, 0, 0, 0.7) !important;
-    background: var(--color-surface-950) !important;
+    box-shadow: 12px 0 32px -10px rgba(0, 0, 0, 0.5) !important;
+    background: var(--pad) !important;
   }
 
   /* Prevent auto-zoom on mobile inputs */
@@ -729,10 +729,53 @@ input[type="color"]::-webkit-color-swatch {
   }
 }
 
-/* Pack .c-btn is unlayered, so Tailwind's `md:hidden` cannot hide it. */
-.c-btn.ceramic-mobile-only { display: inline-flex; }
+/* Pack .c-btn / .c-orb are unlayered, so Tailwind's `md:hidden` cannot hide them. */
+.c-btn.ceramic-mobile-only,
+.c-orb.ceramic-mobile-only { display: inline-flex; }
 @media (min-width: 768px) {
-  .c-btn.ceramic-mobile-only { display: none; }
+  .c-btn.ceramic-mobile-only,
+  .c-orb.ceramic-mobile-only { display: none; }
+}
+
+/* ── Top Navigation (pack header bar + milled nav well) ── */
+/* Mobile app header: pack .c-header-bar floats as a raised ceramic bar. */
+.c-header-bar.mobile-app-header {
+  display: flex;
+  margin: 10px 12px 0;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.c-header-bar.mobile-app-header .c-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+}
+@media (min-width: 768px) {
+  .c-header-bar.mobile-app-header { display: none; }
+}
+
+/* Mobile view switcher: pack .c-nav-well with segmented .c-nav-btn pads. */
+.mobile-stitcher-tabs { display: none; }
+@media (max-width: 767px) {
+  .mobile-stitcher-tabs {
+    display: flex;
+    justify-content: center;
+    padding: 10px 12px 4px;
+  }
+  .mobile-stitcher-tabs .c-nav-well {
+    display: flex;
+    width: 100%;
+  }
+  .mobile-stitcher-tabs .c-nav-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+  .mobile-stitcher-tabs .c-nav-btn .c-badge {
+    padding: 1px 6px;
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* ── Theme Panel Defaults (Ceramic Surfaces) ── */
