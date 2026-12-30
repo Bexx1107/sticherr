@@ -97,167 +97,119 @@ body {
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(16,185,129,0.25);
+  background: rgba(255,255,255,0.12);
   border-radius: 100px;
   transition: background 0.2s;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,0.3); }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
 textarea:focus-visible, input:focus-visible, select:focus-visible {
   outline: none;
-  border-color: rgba(16,185,129,0.4) !important;
-  box-shadow: 0 0 0 3px rgba(16,185,129,0.08) !important;
+  box-shadow: var(--recess), 0 0 0 2px rgba(16,185,129,0.35);
 }
 
-/* ── Glass Surfaces ─────────────────────────────── */
+/* ── Sculpted Ceramic Surfaces (pack 04) ────────── */
 .glass {
-  background: rgba(15,23,42,0.55);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(16,185,129,0.2);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.07);
+  background: var(--pad);
+  border: 1px solid var(--divider);
+  border-radius: 20px;
+  box-shadow: var(--raise);
 }
 
-/* ── Buttons (Premium High-Contrast UI Overhaul) ────────────────── */
-.btn-accent {
-  background: linear-gradient(135deg, var(--color-accent-dark), var(--color-accent));
-  border: 1.5px solid rgba(52, 211, 153, 0.4);
-  color: white;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  padding: 12px 22px;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.btn-accent:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-  border-color: rgba(52, 211, 153, 0.7);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.btn-accent:active:not(:disabled) {
-  transform: translateY(0) scale(0.96);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-.btn-accent:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-
-.btn-violet {
-  background: linear-gradient(135deg, var(--color-accent-dark), var(--color-accent));
-  border: 1.5px solid rgba(52, 211, 153, 0.4);
-  color: white;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  padding: 12px 22px;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.btn-violet:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-  border-color: rgba(52, 211, 153, 0.7);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.btn-violet:active:not(:disabled) { transform: translateY(0) scale(0.96); }
-.btn-violet:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-
+/* ── Buttons (Sculpted Ceramic Pads) ────────────── */
+/* Pack 04 idiom: raised ceramic pads, no borders, no gradients, no neon glow. */
+.btn-accent,
+.btn-violet,
 .btn-mint {
-  background: linear-gradient(135deg, var(--color-mint-dark), var(--color-mint));
-  border: 1.5px solid rgba(110, 231, 183, 0.5);
-  color: #020617;
-  font-weight: 700;
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  border: 0;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  padding: 12px 22px;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  padding: 11px 20px;
+  font-size: 13.5px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 120ms ease, transform 120ms ease, opacity 140ms ease;
+  box-shadow: var(--primary-raise);
 }
+.btn-accent:hover:not(:disabled),
+.btn-violet:hover:not(:disabled),
 .btn-mint:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--color-mint), var(--color-mint-light));
-  border-color: rgba(110, 231, 183, 0.8);
-  box-shadow: 0 6px 20px rgba(52, 211, 153, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  opacity: 0.92;
 }
+.btn-accent:active:not(:disabled),
+.btn-violet:active:not(:disabled),
 .btn-mint:active:not(:disabled) {
-  transform: translateY(0) scale(0.96);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  transform: scale(0.975);
+  box-shadow: var(--press);
 }
-.btn-mint:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-accent:disabled,
+.btn-violet:disabled,
+.btn-mint:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
 
 .btn-cyan {
-  background: rgba(30, 41, 59, 0.75);
-  border: 1.5px solid rgba(16, 185, 129, 0.35);
-  color: var(--color-surface-100);
-  font-weight: 600;
-  padding: 12px 22px;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background: var(--pad);
+  color: var(--fg);
+  border: 0;
+  font-weight: 500;
+  padding: 11px 20px;
+  font-size: 13.5px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 120ms ease, transform 120ms ease;
+  box-shadow: var(--raise-sm);
 }
-.btn-cyan:hover:not(:disabled) {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.65);
-  color: white;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-}
-.btn-cyan:active:not(:disabled) {
-  transform: translateY(0) scale(0.96);
-}
-.btn-cyan:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-cyan:hover:not(:disabled) { background: var(--pad-hover); }
+.btn-cyan:active:not(:disabled) { box-shadow: var(--press); transform: scale(0.975); }
+.btn-cyan:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
 
 .btn-ghost {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1.5px solid rgba(16, 185, 129, 0.28);
-  color: var(--color-mint);
-  font-weight: 600;
-  padding: 12px 22px;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  color: var(--fg-secondary);
+  border: 0;
+  font-weight: 500;
+  padding: 11px 20px;
+  font-size: 13.5px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
 }
-.btn-ghost:hover:not(:disabled) {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(16, 185, 129, 0.6);
-  color: white;
-}
-.btn-ghost:active:not(:disabled) {
-  transform: translateY(0) scale(0.96);
-}
+.btn-ghost:hover:not(:disabled) { background: var(--well); color: var(--fg); }
+.btn-ghost:active:not(:disabled) { transform: scale(0.975); }
 
 .btn-danger {
-  background: var(--color-danger);
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--raise-sm);
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
-.btn-danger:hover:not(:disabled) {
-  background: #DC2626;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(213,14,80,0.25);
-}
-.btn-danger:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+.btn-danger:hover:not(:disabled) { background: var(--danger-bg-hover); }
+.btn-danger:active:not(:disabled) { box-shadow: var(--press); transform: scale(0.975); }
 
-/* ── Input Fields ───────────────────────────────── */
+/* ── Input Fields (Milled Ceramic Wells) ────────── */
 .input-field {
-  background: rgba(2,6,23,0.5);
-  border: 1px solid rgba(16,185,129,0.18);
-  border-radius: 8px;
+  background: var(--well);
+  border: 1px solid transparent;
+  border-radius: 14px;
   padding: 12px 16px;
-  font-size: 0.875rem;
-  color: white;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: 0.85rem;
+  color: var(--fg);
+  box-shadow: var(--recess);
+  transition: box-shadow 140ms ease, background 140ms ease;
   width: 100%;
   letter-spacing: -0.005em;
 }
-.input-field::placeholder { color: rgba(175,127,244,0.3); }
+.input-field::placeholder { color: var(--fg-muted); }
 .input-field:focus {
-  border-color: rgba(16,185,129,0.4);
-  box-shadow: 0 0 0 3px rgba(16,185,129,0.07);
-  background: rgba(2,6,23,0.7);
+  background: var(--well);
+  box-shadow: var(--recess), 0 0 0 2px rgba(16,185,129,0.35);
 }
 .input-field:hover:not(:focus) {
-  border-color: rgba(16,185,129,0.25);
+  box-shadow: var(--recess), 0 0 0 1px var(--divider);
 }
 
 select.input-field {
@@ -314,50 +266,43 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 .stagger-7 { animation-delay: 210ms; }
 .stagger-8 { animation-delay: 240ms; }
 
-/* ── App Header ─────────────────────────────────── */
+/* ── App Header (Ceramic Header Bar) ────────────── */
 .app-header {
-  background: linear-gradient(180deg, rgba(15,23,42,0.92), rgba(2,6,23,0.96));
-  border-bottom: 1px solid rgba(16,185,129,0.2);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: var(--pad);
+  border-bottom: 1px solid var(--divider);
 }
 
-/* ── Tab Navigation ─────────────────────────────── */
+/* ── Tab Navigation (Segmented Ceramic Well) ────── */
 .tab-btn {
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 150ms ease, color 150ms ease, box-shadow 140ms ease;
   position: relative;
-  border-radius: 8px 8px 0 0;
+  border-radius: 12px;
+  color: var(--fg-secondary);
 }
-.tab-btn::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 50%; width: 0; height: 2px;
-  background: var(--color-accent);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateX(-50%);
-  border-radius: 1px;
+.tab-btn.active {
+  color: var(--fg);
+  background: var(--pad);
+  box-shadow: var(--raise-sm);
 }
-.tab-btn.active { color: white; background: rgba(16,185,129,0.15); }
-.tab-btn.active::after { width: 100%; }
-.tab-btn:not(.active):hover { color: var(--color-surface-100); background: rgba(16,185,129,0.08); }
+.tab-btn:not(.active):hover { color: var(--fg); background: var(--pad); }
 
 /* ── Studio Sidebar ─────────────────────────────── */
 .studio-sidebar {
-  background: rgba(15,23,42,0.92);
-  border-right: 1px solid rgba(16,185,129,0.15);
+  background: var(--pad);
+  border-right: 1px solid var(--divider);
 }
 .studio-sidebar-btn {
-  transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-  border-left: 2px solid transparent;
-  border-radius: 6px;
+  transition: background 150ms ease, color 150ms ease, box-shadow 140ms ease;
+  border-radius: 12px;
   margin-bottom: 2px;
+  color: var(--fg-secondary);
 }
-.studio-sidebar-btn:hover { background: rgba(16,185,129,0.12); }
+.studio-sidebar-btn:hover { color: var(--fg); }
 .studio-sidebar-btn.active {
-  background: rgba(16,185,129,0.12);
-  border-left-color: var(--color-accent);
-  color: white;
+  background: var(--well);
+  box-shadow: var(--recess);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 /* ── Two Column Studio Layout ───────────────────── */
@@ -373,29 +318,28 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   max-width: 420px;
   flex-shrink: 0;
   overflow-y: auto;
-  border-right: 1px solid rgba(16,185,129,0.15);
+  border-right: 1px solid var(--divider);
   padding: 16px;
-  background: rgba(15,23,42,0.45);
+  background: var(--bg);
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* ── Control Cards (Steps 1, 2, 3, 4) ───────────── */
+/* ── Control Cards (Sculpted Ceramic Pads) ──────── */
 .control-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: rgba(2, 6, 23, 0.85);
-  border: 1px solid rgba(52, 211, 153, 0.10);
-  border-radius: 14px;
+  background: var(--pad);
+  border: 0;
+  border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--raise);
+  transition: background 150ms ease, box-shadow 140ms ease;
 }
 .control-card:hover {
-  border-color: rgba(52, 211, 153, 0.22);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  background: var(--pad-hover);
 }
 .studio-preview {
   flex: 1;
@@ -405,54 +349,52 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   align-items: center;
   justify-content: flex-start;
   padding: var(--md-sys-spacing-ml) var(--md-sys-spacing-lg);
-  background: rgba(2,6,23,0.5);
+  background: var(--bg);
 }
 
 /* ── Section Headers ────────────────────────────── */
 .section-label {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-surface-400);
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
   margin-bottom: 10px;
 }
 .section-header {
   font-size: 16px;
-  font-weight: 700;
-  color: white;
+  font-weight: 600;
+  color: var(--fg);
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 10px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .section-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  background: rgba(16,185,129,0.08);
-  border: 1px solid rgba(16,185,129,0.2);
-  color: var(--color-mint);
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  background: var(--well);
+  box-shadow: var(--recess);
+  color: var(--fg-secondary);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
-/* ── Collapsible Section ────────────────────────── */
+/* ── Collapsible Section (Milled Well) ──────────── */
 .collapsible-section {
-  border: 1px solid rgba(16,185,129,0.18);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 16px;
   overflow: hidden;
-  background: rgba(15,23,42,0.4);
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.collapsible-section:hover {
-  border-color: rgba(16,185,129,0.25);
+  background: var(--well);
+  box-shadow: var(--recess);
+  transition: background 150ms ease;
 }
 .collapsible-header {
   display: flex;
@@ -460,25 +402,25 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   justify-content: space-between;
   padding: var(--md-sys-spacing-ms) var(--md-sys-spacing-md);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 150ms ease;
 }
-.collapsible-header:hover { background: rgba(16,185,129,0.08); }
+.collapsible-header:hover { background: var(--pad); }
 .collapsible-body { padding: 0 var(--md-sys-spacing-md) var(--md-sys-spacing-md); }
 
-/* ── Toggle Switch ──────────────────────────────── */
+/* ── Toggle Switch (Ceramic Switch) ─────────────── */
 .toggle-switch {
   position: relative;
   width: 34px;
   height: 18px;
   border-radius: 100px;
-  background: rgba(16,185,129,0.15);
+  background: var(--well);
+  box-shadow: var(--recess);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background 180ms ease;
   flex-shrink: 0;
 }
 .toggle-switch.active {
-  background: var(--color-mint-dark);
-  box-shadow: 0 0 12px rgba(16,185,129,0.25);
+  background: var(--primary-bg);
 }
 .toggle-switch::after {
   content: '';
@@ -488,58 +430,73 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: white;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  background: var(--pad);
+  transition: transform 220ms cubic-bezier(0.22, 1.15, 0.36, 1), background 180ms ease;
+  box-shadow: var(--raise-sm);
 }
-.toggle-switch.active::after { transform: translateX(16px); }
-.toggle-switch[disabled], .toggle-switch.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.toggle-switch.active::after {
+  background: var(--primary-fg);
+  transform: translateX(16px);
+}
+.toggle-switch[disabled], .toggle-switch.disabled { opacity: 0.38; cursor: not-allowed; pointer-events: none; }
 
 
 
-/* ── Image Cards ────────────────────────────────── */
+/* ── Image Cards (Ceramic Tiles) ────────────────── */
 .image-card {
-  border-radius: 10px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(16,185,129,0.18);
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  background: rgba(15,23,42,0.5);
+  border: 0;
+  transition: box-shadow 140ms ease, transform 140ms ease;
+  background: var(--well);
+  box-shadow: var(--recess);
 }
 .image-card:hover {
-  border-color: rgba(16,185,129,0.25);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(16,185,129,0.08);
+  transform: translateY(-1px);
+  box-shadow: var(--raise-sm);
 }
 .image-card img { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 
 
-/* ── Badge / Pill ───────────────────────────────── */
+/* ── Badge / Pill (Pack .c-badge) ───────────────── */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 10px;
-  border-radius: 100px;
+  padding: 3px 9px;
+  border-radius: 8px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.badge-accent { background: rgba(16,185,129,0.15); color: #34D399; border: 1px solid rgba(16,185,129,0.25); }
-.badge-violet { background: rgba(16,185,129,0.15); color: #34D399; border: 1px solid rgba(16,185,129,0.25); }
-.badge-mint { background: rgba(16,185,129,0.1); color: var(--color-mint); border: 1px solid rgba(16,185,129,0.18); }
-.badge-cyan { background: rgba(16,185,129,0.08); color: var(--color-surface-300); border: 1px solid rgba(16,185,129,0.18); }
-.badge-surface { background: rgba(16,185,129,0.08); color: var(--color-surface-300); border: 1px solid rgba(16,185,129,0.18); }
+.badge-accent,
+.badge-violet {
+  background: var(--well);
+  color: var(--fg);
+  border: 1px solid var(--divider);
+}
+.badge-mint {
+  background: var(--well);
+  color: var(--color-mint);
+  border: 1px solid var(--divider);
+}
+.badge-cyan,
+.badge-surface {
+  background: var(--bg);
+  color: var(--fg-secondary);
+  border: 1px solid var(--divider);
+}
 
 /* ── Selection Indicator ────────────────────────── */
 .selection-indicator {
-  background: rgba(16,185,129,0.12);
-  border-left: 2px solid var(--color-accent);
+  background: var(--well);
+  box-shadow: var(--recess);
 }
 
 /* ── Divider ────────────────────────────────────── */
-.divider { height: 1px; background: rgba(16,185,129,0.15); }
-.divider-accent { height: 1px; background: linear-gradient(90deg, rgba(16,185,129,0.4), transparent 70%); }
+.divider { height: 1px; background: var(--divider); }
+.divider-accent { height: 1px; background: var(--divider); }
 
 /* ── Empty State ────────────────────────────────── */
 .empty-state {
@@ -762,15 +719,44 @@ input[type="color"]::-webkit-color-swatch {
   }
 }
 
-/* ── Theme Panel Defaults ── */
-.sidebar-panel {
-  background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.98) 100%);
+/* ── Sidebar Toggle Orb (pack .c-orb, desktop only) ── */
+.c-orb.sidebar-toggle-orb {
+  display: none;
 }
-.main-workspace {
-  background: rgba(2,6,23,0.4);
+@media (min-width: 768px) {
+  .c-orb.sidebar-toggle-orb {
+    display: inline-flex;
+  }
 }
 
-/* ── Light Mode Override System ── */
+/* Pack .c-btn is unlayered, so Tailwind's `md:hidden` cannot hide it. */
+.c-btn.ceramic-mobile-only { display: inline-flex; }
+@media (min-width: 768px) {
+  .c-btn.ceramic-mobile-only { display: none; }
+}
+
+/* ── Theme Panel Defaults (Ceramic Surfaces) ── */
+.sidebar-panel {
+  background: var(--pad);
+  border-right: 1px solid var(--divider);
+}
+.main-workspace {
+  background: var(--bg);
+}
+.workspace-guide-card {
+  background: var(--well);
+  border: 1px solid var(--divider);
+  border-radius: 18px;
+  box-shadow: var(--recess);
+}
+.project-browser-modal {
+  background: var(--pad);
+  border: 1px solid var(--divider);
+  border-radius: 22px;
+  box-shadow: var(--raise);
+}
+
+/* ── Light Mode Override System (Kiln Porcelain) ── */
 [data-theme="light"] {
   color-scheme: light;
 
@@ -778,74 +764,71 @@ input[type="color"]::-webkit-color-swatch {
      (src/styles/matte-ceramic-tokens.css) — kiln porcelain palette, plus the
      inverted surface/slate scale so Tailwind utilities keep working. */
 
-  /* Overrides for sidebar and main background */
+  /* Panel & workspace surfaces resolve through the bridge variables */
   .sidebar-panel {
-    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
-    border-color: rgba(0, 0, 0, 0.08) !important;
+    background: var(--pad) !important;
+    border-color: var(--divider) !important;
   }
   .main-workspace {
-    background: #ffffff !important;
+    background: var(--bg) !important;
   }
   .studio-controls {
-    background: #f8fafc !important;
-    border-right-color: rgba(0, 0, 0, 0.08) !important;
+    background: var(--bg) !important;
+    border-right-color: var(--divider) !important;
   }
   .studio-preview {
-    background: #ffffff !important;
+    background: var(--bg) !important;
   }
 
   /* Specific element overrides to handle hardcoded styling */
   .text-white {
-    color: #0f172a !important;
+    color: var(--fg) !important;
   }
   .text-surface-100 {
-    color: #0f172a !important;
+    color: var(--fg) !important;
   }
   .text-surface-200 {
-    color: #1e293b !important;
+    color: #2a2724 !important;
   }
   .text-surface-300 {
-    color: #334155 !important;
+    color: #3d3a35 !important;
   }
   .text-surface-400 {
-    color: #475569 !important;
+    color: var(--fg-secondary) !important;
   }
   .text-surface-500 {
-    color: #64748b !important;
+    color: var(--fg-muted) !important;
   }
   
-  /* Input fields */
+  /* Input fields (milled porcelain wells) */
   .input-field {
-    background: #ffffff !important;
-    border-color: rgba(0, 0, 0, 0.12) !important;
-    color: #0f172a !important;
+    background: var(--well) !important;
+    border-color: transparent !important;
+    color: var(--fg) !important;
   }
   .input-field::placeholder {
-    color: rgba(15, 23, 42, 0.35) !important;
+    color: var(--fg-muted) !important;
   }
   .input-field:focus {
-    background: #ffffff !important;
-    border-color: var(--color-mint) !important;
-    box-shadow: 0 0 0 1px var(--color-mint) !important;
+    background: var(--well) !important;
+    box-shadow: var(--recess), 0 0 0 2px rgba(16, 185, 129, 0.35) !important;
   }
   
   /* Buttons and overlays */
   .btn-cyan {
-    background: rgba(255, 255, 255, 0.8) !important;
-    border-color: rgba(16, 185, 129, 0.3) !important;
-    color: #10B981 !important;
+    background: var(--pad) !important;
+    color: var(--fg) !important;
   }
   .btn-cyan:hover {
-    background: rgba(16, 185, 129, 0.08) !important;
-    border-color: rgba(16, 185, 129, 0.6) !important;
-    color: #047857 !important;
+    background: var(--pad-hover) !important;
+    color: var(--fg) !important;
   }
 
   /* Keyboard shortcuts kbd block */
   kbd {
-    background: #f1f5f9 !important;
-    border-color: rgba(0, 0, 0, 0.12) !important;
-    color: #0f172a !important;
+    background: var(--pad) !important;
+    border-color: var(--divider) !important;
+    color: var(--fg) !important;
   }
 
   /* Overrides for hardcoded semi-transparent border names */
@@ -882,54 +865,52 @@ input[type="color"]::-webkit-color-swatch {
   .bg-black\/70,
   .bg-black\/80,
   .bg-black\/85 {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    backdrop-filter: blur(16px);
-    border-color: rgba(0, 0, 0, 0.08) !important;
+    background-color: var(--pad-hover) !important;
+    border-color: var(--divider) !important;
   }
 
   /* Interactive items inside project browser and list cards */
   .control-card {
-    background: #ffffff !important;
-    border-color: rgba(16, 185, 129, 0.15) !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03) !important;
+    background: var(--pad) !important;
+    border-color: transparent !important;
+    box-shadow: var(--raise) !important;
   }
   .control-card:hover {
-    border-color: rgba(16, 185, 129, 0.35) !important;
-    box-shadow: 0 6px 22px rgba(16, 185, 129, 0.05), 0 4px 18px rgba(15, 23, 42, 0.03) !important;
+    background: var(--pad-hover) !important;
   }
 
   /* Project bar */
   .rounded-xl.border-mint\/25 {
-    background: #ffffff !important;
-    border-color: rgba(16, 185, 129, 0.22) !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03) !important;
+    background: var(--pad) !important;
+    border-color: var(--divider) !important;
+    box-shadow: var(--raise) !important;
   }
 
-  /* Workspace guide card */
+  /* Workspace guide card (milled well inside the porcelain sidebar) */
   .workspace-guide-card {
-    background: #ffffff !important;
-    border-color: rgba(16, 185, 129, 0.18) !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03) !important;
+    background: var(--well) !important;
+    border-color: var(--divider) !important;
+    box-shadow: var(--recess) !important;
   }
 
   /* Step number pills */
   .step-number-pill {
-    background: #e6f4ea !important;
-    border-color: #a3cfbb !important;
-    color: #047857 !important;
+    background: var(--well) !important;
+    border-color: var(--divider) !important;
+    color: var(--fg-secondary) !important;
   }
 
-  /* Active ratio / model / resolution buttons (make them soft pastel instead of blinding neon) */
+  /* Active ratio / model / resolution buttons (ceramic well, no neon) */
   .bg-mint\/20 {
-    background-color: rgba(16, 185, 129, 0.08) !important;
-    border-color: rgba(16, 185, 129, 0.45) !important;
-    color: #047857 !important;
+    background-color: var(--pad) !important;
+    border-color: var(--divider) !important;
+    color: var(--fg) !important;
   }
   .bg-mint\/10 {
-    background-color: rgba(16, 185, 129, 0.08) !important;
+    background-color: var(--well) !important;
   }
   .border-mint\/30 {
-    border-color: rgba(16, 185, 129, 0.35) !important;
+    border-color: var(--divider) !important;
   }
   .bg-blue-500\/20,
   .bg-blue-500\/\[0\.12\] {
@@ -943,23 +924,23 @@ input[type="color"]::-webkit-color-swatch {
     color: #78350f !important;
   }
   .bg-slate-900.border-white\/10 {
-    background: #ffffff !important;
-    border-color: rgba(0, 0, 0, 0.12) !important;
+    background: var(--pad) !important;
+    border-color: var(--divider) !important;
   }
   .bg-slate-900.border-white\/10:hover {
-    background: #f8fafc !important;
-    border-color: rgba(0, 0, 0, 0.20) !important;
-    color: #0f172a !important;
+    background: var(--pad-hover) !important;
+    border-color: var(--divider) !important;
+    color: var(--fg) !important;
   }
 
   /* Badges */
   .badge-cyan {
-    background: rgba(16, 185, 129, 0.08) !important;
-    color: #047857 !important;
+    background: var(--bg) !important;
+    color: var(--fg-secondary) !important;
   }
   .badge-surface {
-    background: rgba(0, 0, 0, 0.05) !important;
-    color: #475569 !important;
+    background: var(--bg) !important;
+    color: var(--fg-secondary) !important;
   }
   .text-mint {
     color: #047857 !important;
@@ -967,20 +948,20 @@ input[type="color"]::-webkit-color-swatch {
 
   /* Scrollbar thumb */
   ::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.12) !important;
+    background: rgba(28, 26, 24, 0.14) !important;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.22) !important;
+    background: rgba(28, 26, 24, 0.24) !important;
   }
 
   /* Fix for sidebar toggle button */
   aside .absolute.bg-slate-950 {
-    background-color: #ffffff !important;
-    border-color: rgba(16, 185, 129, 0.35) !important;
-    color: #047857 !important;
+    background-color: var(--pad) !important;
+    border-color: var(--divider) !important;
+    color: var(--fg) !important;
   }
   aside .absolute.bg-slate-950:hover {
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.15) !important;
+    background-color: var(--pad-hover) !important;
   }
 }
 

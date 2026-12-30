@@ -92,7 +92,7 @@ export default function App() {
         {/* Desktop Toggle Button */}
         <button
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className="hidden md:flex absolute -right-4 top-7 w-8 h-8 rounded-full border border-mint/40 bg-slate-950 text-mint hover:text-mint-light hover:border-mint hover:bg-mint/5 items-center justify-center z-30 shadow-[0_0_12px_rgba(52,211,153,0.25)] hover:shadow-[0_0_18px_rgba(52,211,153,0.5)] active:scale-90 cursor-pointer transition-all duration-200"
+          className="c-orb sidebar-toggle-orb absolute -right-5 top-7 z-30"
           title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
         >
           {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -103,14 +103,8 @@ export default function App() {
           {/* Brand */}
           <div className="flex items-center justify-between px-5 py-4 shrink-0">
             <div className="flex items-center" style={{ gap: '8px' }}>
-              <div 
-                className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                style={{ 
-                  background: 'linear-gradient(135deg, #047857, #10B981)', 
-                  boxShadow: '0 2px 8px rgba(16,185,129,0.25)' 
-                }}
-              >
-                <Scissors size={16} className="text-white" />
+              <div className="c-brand-dot !w-8 !h-8 !rounded-[13px] !text-[13px] shrink-0" style={{ boxShadow: 'var(--primary-raise)' }}>
+                <Scissors size={16} />
               </div>
               <div>
                 <h1 className="text-base font-bold text-white tracking-tight leading-none">Sticherr</h1>
@@ -121,7 +115,7 @@ export default function App() {
             {/* Mobile Close Button */}
             <button
               onClick={() => setIsSidebarCollapsed(true)}
-              className="md:hidden p-1.5 rounded-lg text-surface-400 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+              className="c-btn c-btn--ghost c-icon-pad ceramic-mobile-only !w-9 !h-9 !rounded-xl"
               title="Close sidebar"
             >
               <X size={18} />
@@ -136,7 +130,7 @@ export default function App() {
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              className="flex items-center gap-2 w-full px-4 py-2.5 rounded-xl text-[12px] font-semibold text-surface-400 hover:text-surface-100 border border-surface-600/15 hover:border-surface-600/30 hover:bg-surface-800/30 transition-all cursor-pointer"
+              className="c-btn c-btn--ceramic w-full"
             >
               {theme === 'dark' ? <Sun size={14} className="text-mint" /> : <Moon size={14} className="text-mint" />}
               {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -155,7 +149,7 @@ export default function App() {
 
             {/* Workspace Guide */}
             {showGuide && (
-            <div className="workspace-guide-card rounded-xl border border-mint/20 bg-slate-950/40 p-m3-md flex flex-col gap-m3-md shadow-lg">
+            <div className="workspace-guide-card p-m3-md flex flex-col gap-m3-md">
               <div className="flex items-center gap-2 text-white font-extrabold text-xs uppercase tracking-wider">
                 <HelpCircle size={14} className="text-mint" />
                 <span className="flex-1">Workspace Guide</span>
@@ -228,24 +222,21 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => setIsSidebarCollapsed(false)}
-              className="p-2 rounded-lg text-surface-300 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer border border-white/10"
+              className="c-btn c-btn--ceramic c-icon-pad"
               aria-label="Open settings menu"
             >
               <Menu size={18} />
             </button>
             <div className="flex items-center gap-2">
-              <div 
-                className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
-                style={{ background: 'linear-gradient(135deg, #047857, #10B981)' }}
-              >
-                <Scissors size={13} className="text-white" />
+              <div className="c-brand-dot !w-6 !h-6 !rounded-lg !text-[11px] shrink-0">
+                <Scissors size={13} />
               </div>
               <span className="text-sm font-bold text-white tracking-tight">Sticherr</span>
             </div>
           </div>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg text-surface-300 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer border border-white/10"
+            className="c-btn c-btn--ceramic c-icon-pad"
             aria-label="Toggle theme"
           >
             {theme === 'dark' ? <Sun size={15} className="text-mint" /> : <Moon size={15} className="text-mint" />}
