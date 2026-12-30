@@ -36,13 +36,20 @@ export default function ProjectBrowser({
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
+  // Reset transient UI state when the dialog flips open (adjust-during-render,
+  // so we avoid a cascading setState inside an effect).
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
-      onRefresh?.();
       setSearch('');
       setRenamingId(null);
       setConfirmDeleteId(null);
     }
+  }
+
+  useEffect(() => {
+    if (isOpen) onRefresh?.();
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -92,44 +99,42 @@ export default function ProjectBrowser({
 
       {/* Modal */}
       <div
-        className="project-browser-modal relative w-full max-w-3xl max-h-[80vh] bg-surface-950 border border-surface-600/20 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-scale-in"
+        className="project-browser-modal relative w-full max-w-3xl max-h-[80vh] flex flex-col overflow-hidden animate-scale-in"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-m3-ml py-m3-md border-b border-surface-600/15">
-          <div className="flex items-center gap-m3-ms">
-            <div className="w-9 h-9 rounded-xl bg-mint/10 flex items-center justify-center">
-              <FolderOpen size={18} className="text-mint" />
+        <div className="flex items-center justify-between px-m3-ml py-m3-md" style={{ borderBottom: '1px solid var(--divider)' }}>
+          <div className="item-left" style={{ gap: '12px' }}>
+            <div className="c-brand-dot" style={{ width: 36, height: 36, borderRadius: 12 }}>
+              <FolderOpen size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-surface-100">Projects</h2>
-              <p className="text-[11px] text-surface-500 font-medium">{filtered.length} saved project{filtered.length !== 1 ? 's' : ''}</p>
+              <h2 className="item-title text-base font-bold">Projects</h2>
+              <p className="card-sub">{filtered.length} saved project{filtered.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
-          <div className="flex items-center gap-m3-sm">
+          <div className="btn-row">
             <button
               onClick={handleImportClick}
-              className="flex items-center gap-m3-xs px-m3-ms py-m3-xs rounded-lg bg-surface-800/50 border border-surface-600/15 text-surface-300 text-[11px] font-semibold hover:bg-surface-800 hover:text-surface-100 transition-all"
+              className="c-btn c-btn--ceramic c-btn--sm"
             >
               <Upload size={12} /> Import .dmd
             </button>
             <input ref={fileInputRef} type="file" accept=".dmd,.json" className="hidden" onChange={handleFileChange} />
-            <button onClick={onClose} className="p-m3-xs rounded-lg hover:bg-surface-800/50 text-surface-400 hover:text-surface-100 transition-colors">
+            <button onClick={onClose} aria-label="Close project browser" className="c-orb" style={{ width: 36, height: 36, borderRadius: 13 }}>
               <X size={18} />
             </button>
           </div>
         </div>
 
-        {/* Search */}
-        <div className="px-m3-ml py-m3-ms border-b border-surface-600/10">
-          <div className="relative">
-            <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-surface-500 z-10 pointer-events-none" />
+        {/* Search (pack milled search well) */}
+        <div className="px-m3-ml py-m3-ms" style={{ borderBottom: '1px solid var(--divider)' }}>
+          <div className="c-search">
+            <Search size={14} className="text-surface-500 shrink-0" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search projects..."
-              className="w-full py-2.5 rounded-lg bg-surface-900/50 border border-surface-600/15 text-sm text-surface-100 placeholder:text-surface-500 outline-none focus:border-mint/30 transition-colors"
-              style={{ paddingLeft: '42px', paddingRight: '16px' }}
             />
           </div>
         </div>
@@ -139,12 +144,12 @@ export default function ProjectBrowser({
           {isLoading ? (
             <div className="grid grid-cols-3 gap-m3-ms">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="aspect-[4/3] rounded-xl bg-surface-800/30 animate-pulse" />
+                <div key={i} className="ceramic-well aspect-[4/3] animate-pulse" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-surface-800/30 flex items-center justify-center mb-m3-md">
+              <div className="ceramic-pad flex items-center justify-center mb-m3-md" style={{ width: 56, height: 56, borderRadius: 18 }}>
                 <FolderOpen size={24} className="text-surface-500" />
               </div>
               <p className="text-sm font-semibold text-surface-400 mb-1">
@@ -159,11 +164,11 @@ export default function ProjectBrowser({
               {filtered.map(project => (
                 <div
                   key={project.id}
-                  className="group relative rounded-xl border border-surface-600/12 hover:border-surface-600/25 bg-surface-900/40 hover:bg-surface-900/70 transition-all cursor-pointer overflow-hidden"
+                  className="ceramic-pad project-tile group overflow-hidden"
                   onClick={() => { onLoad?.(project.id); onClose(); }}
                 >
                   {/* Thumbnail */}
-                  <div className="aspect-[4/3] bg-surface-900/50 overflow-hidden">
+                  <div className="aspect-[4/3] ceramic-well overflow-hidden" style={{ borderRadius: 12 }}>
                     <img
                       src={getProjectThumbUrl(project.id)}
                       alt={project.name}
@@ -182,16 +187,16 @@ export default function ProjectBrowser({
                           onClick={e => e.stopPropagation()}
                           onKeyDown={e => { if (e.key === 'Enter') setRenamingId(null); if (e.key === 'Escape') setRenamingId(null); }}
                           autoFocus
-                          className="flex-1 bg-transparent border-b border-mint/40 text-xs text-white py-0.5 outline-none font-semibold"
+                          className="c-input project-tile-rename flex-1"
                         />
-                        <button onClick={(e) => { e.stopPropagation(); setRenamingId(null); }} className="p-0.5 text-mint">
+                        <button onClick={(e) => { e.stopPropagation(); setRenamingId(null); }} className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
                           <Check size={12} />
                         </button>
                       </div>
                     ) : (
-                      <h3 className="text-xs font-bold text-surface-100 truncate">{project.name || 'Untitled'}</h3>
+                      <h3 className="item-title text-xs font-bold truncate">{project.name || 'Untitled'}</h3>
                     )}
-                    <div className="flex items-center gap-m3-sm mt-m3-xs text-[10px] text-surface-500">
+                    <div className="flex items-center gap-m3-sm mt-m3-xs card-sub">
                       <span className="flex items-center gap-m3-xs"><Layers size={9} />{project.layerCount || 0} layers</span>
                       <span>·</span>
                       <span className="flex items-center gap-m3-xs"><Clock size={9} />{timeAgo(project.updatedAt)}</span>
@@ -205,24 +210,22 @@ export default function ProjectBrowser({
                   >
                     <button
                       onClick={(e) => { e.stopPropagation(); setRenamingId(project.id); setRenameValue(project.name || ''); }}
-                      className="p-2 rounded-lg bg-surface-950/80 backdrop-blur-sm text-surface-300 hover:text-surface-100 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-surface-600/15"
+                      className="c-btn c-btn--ceramic c-btn--sm ceramic-icon-btn project-tile-action"
                       title="Rename"
                     >
                       <Pencil size={14} />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); onExport?.(project.id); }}
-                      className="p-2 rounded-lg bg-surface-950/80 backdrop-blur-sm text-surface-300 hover:text-mint transition-all hover:scale-105 active:scale-95 cursor-pointer border border-surface-600/15"
+                      className="c-btn c-btn--ceramic c-btn--sm ceramic-icon-btn project-tile-action"
                       title="Export .dmd"
                     >
                       <FileDown size={14} />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }}
-                      className={`p-2 rounded-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95 cursor-pointer border ${
-                        confirmDeleteId === project.id
-                          ? 'bg-red-500 text-white border-red-400/50 shadow-[0_0_12px_rgba(239,68,68,0.4)]'
-                          : 'bg-surface-950/80 text-surface-300 hover:text-red-400 border-surface-600/15'
+                      className={`c-btn c-btn--sm ceramic-icon-btn project-tile-action ${
+                        confirmDeleteId === project.id ? 'c-btn--danger project-tile-action--confirm' : 'c-btn--ceramic'
                       }`}
                       title={confirmDeleteId === project.id ? 'Click again to confirm' : 'Delete'}
                     >

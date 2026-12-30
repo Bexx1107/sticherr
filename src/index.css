@@ -948,6 +948,37 @@ input[type="color"]::-webkit-color-swatch {
   border-radius: 22px;
   box-shadow: var(--raise);
 }
+/* Project tiles (pack ceramic pad, thumb sits in a milled well) */
+.ceramic-pad.project-tile {
+  padding: 8px;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: background 150ms ease, box-shadow 140ms ease;
+}
+.ceramic-pad.project-tile:hover {
+  background: var(--pad-hover);
+  box-shadow: var(--raise);
+}
+.project-tile .item-title { display: block; }
+.c-btn.ceramic-icon-btn.project-tile-action {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+}
+.c-btn.ceramic-icon-btn.project-tile-action--confirm {
+  box-shadow: var(--press), 0 0 12px rgba(239, 68, 68, 0.35);
+}
+.c-input.project-tile-rename {
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.advanced-settings-panel .acc-body .card-sub {
+  font-size: 0.7rem;
+}
+
 /* ── Light Mode Override System (Kiln Porcelain) ── */
 [data-theme="light"] {
   color-scheme: light;
