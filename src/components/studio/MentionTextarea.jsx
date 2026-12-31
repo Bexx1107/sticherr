@@ -15,7 +15,7 @@ const HIGHLIGHT_CSS = {
   reference: { color: '#34D399', background: 'rgba(52,211,153,0.12)' },
 };
 
-export default function MentionTextarea({ value, onChange, entities, placeholder, rows = 4, className = '', onSubmit }) {
+export default function MentionTextarea({ value, onChange, entities, placeholder, rows = 4, className = '', onSubmit, ariaLabel }) {
   const [showMenu, setShowMenu] = useState(false);
   const [menuFilter, setMenuFilter] = useState('');
   const [menuIndex, setMenuIndex] = useState(0);
@@ -177,6 +177,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
         onScroll={syncScroll}
         rows={rows}
         placeholder={placeholder}
+        aria-label={ariaLabel || placeholder || 'Text input'}
         className={`input-field font-mono ${className}`}
         style={{
           position: 'relative', zIndex: 1,

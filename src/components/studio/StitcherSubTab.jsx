@@ -1437,9 +1437,9 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <RotateCcw size={13} />
             </button>
             {project.isSaving ? (
-              <Loader2 size={14} className="animate-spin text-mint shrink-0" />
+              <Loader2 size={14} className="animate-spin text-mint shrink-0" role="status" aria-label="Saving project" />
             ) : project.lastSaved ? (
-              <span className="w-2 h-2 rounded-full bg-mint shrink-0" title={`Saved ${saveTimeAgo}`} />
+              <span className="w-2 h-2 rounded-full bg-mint shrink-0" title={`Saved ${saveTimeAgo}`} aria-hidden="true" />
             ) : null}
             <button
               onClick={() => project.saveProject().catch(() => {})}
@@ -1503,6 +1503,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               onChange={setEditPrompt}
               entities={entityRefs.filter(r => r.name).map(r => ({ name: r.name, type: 'reference', thumbnail: `data:${r.mimeType};base64,${r.base64}` }))}
               rows={3}
+              ariaLabel="Edit prompt"
               placeholder="What should change? Use @refname to inject reference images (e.g. 'replace jacket with @jacket')..."
               onSubmit={handleGenerate}
             />
@@ -1932,9 +1933,9 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             }
           />
         ) : (
-          <div className="w-full max-w-2xl animate-slide-up mx-auto">
-            <div className="skeleton-image rounded-lg" style={{ aspectRatio: '16/9' }}><div className="skeleton-shimmer" /></div>
-            <p className="text-xs text-surface-500 text-center mt-4 animate-pulse">Editing selected area...</p>
+          <div className="w-full max-w-2xl animate-slide-up mx-auto" role="status" aria-live="polite" aria-busy="true">
+            <div className="skeleton-image rounded-lg" style={{ aspectRatio: '16/9' }} aria-hidden="true"><div className="skeleton-shimmer" /></div>
+            <p className="text-xs text-surface-500 text-center mt-4">Editing selected area…</p>
           </div>
         )}
       </div>

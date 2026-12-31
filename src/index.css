@@ -236,6 +236,7 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 
 /* ── Spinner (ceramic clay ring, no neon) ───────── */
 .spinner {
+  display: inline-block;
   width: 16px; height: 16px;
   flex-shrink: 0;
   border: 2px solid var(--divider);
@@ -379,6 +380,11 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   background: var(--pad);
   color: var(--fg);
 }
+/* Busy surfaces keep the pointer honest while work is in flight. */
+.ceramic-well.ceramic-dropzone[aria-busy="true"] { cursor: progress; }
+.c-btn[aria-busy="true"],
+.btn-mint[aria-busy="true"],
+.btn-accent[aria-busy="true"] { cursor: progress; }
 .control-card .section-label { margin-bottom: 0; }
 
 /* Milled segment controls stretch across a card */
@@ -1010,6 +1016,22 @@ input[type="color"]::-webkit-color-swatch {
   background: var(--pad-hover);
   box-shadow: var(--raise);
 }
+/* Full-tile open target: a real <button> so tiles are keyboard reachable. */
+.project-tile-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.project-tile-open:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: -2px;
+}
+.project-tile-open:active:not(:disabled) { transform: none; }
 .project-tile .item-title { display: block; }
 .c-btn.ceramic-icon-btn.project-tile-action {
   width: 28px;

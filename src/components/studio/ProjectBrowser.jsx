@@ -100,29 +100,33 @@ export default function ProjectBrowser({
 
       {/* Modal */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-browser-title"
         className="project-browser-modal relative w-full max-w-3xl max-h-[80vh] flex flex-col overflow-hidden animate-scale-in"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-m3-ml py-m3-md" style={{ borderBottom: '1px solid var(--divider)' }}>
           <div className="item-left" style={{ gap: '12px' }}>
-            <div className="c-brand-dot" style={{ width: 36, height: 36, borderRadius: 12 }}>
+            <div className="c-brand-dot" style={{ width: 36, height: 36, borderRadius: 12 }} aria-hidden="true">
               <FolderOpen size={18} />
             </div>
             <div>
-              <h2 className="item-title text-base font-bold">Projects</h2>
-              <p className="card-sub">{filtered.length} saved project{filtered.length !== 1 ? 's' : ''}</p>
+              <h2 id="project-browser-title" className="item-title text-base font-bold">Projects</h2>
+              <p className="card-sub" aria-live="polite">{filtered.length} saved project{filtered.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
           <div className="btn-row">
             <button
+              type="button"
               onClick={handleImportClick}
               className="c-btn c-btn--ceramic c-btn--sm"
             >
-              <Upload size={12} /> Import .dmd
+              <Upload size={12} aria-hidden="true" /> Import .dmd
             </button>
-            <input ref={fileInputRef} type="file" accept=".dmd,.json" className="hidden" onChange={handleFileChange} />
-            <button onClick={onClose} aria-label="Close project browser" className="c-orb" style={{ width: 36, height: 36, borderRadius: 13 }}>
-              <X size={18} />
+            <input ref={fileInputRef} type="file" accept=".dmd,.json" className="hidden" onChange={handleFileChange} aria-label="Import project file" />
+            <button type="button" onClick={onClose} aria-label="Close project browser" className="c-orb" style={{ width: 36, height: 36, borderRadius: 13 }}>
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -130,12 +134,13 @@ export default function ProjectBrowser({
         {/* Search (pack milled search well) */}
         <div className="px-m3-ml py-m3-ms" style={{ borderBottom: '1px solid var(--divider)' }}>
           <div className="c-search">
-            <Search size={14} className="text-surface-500 shrink-0" />
+            <Search size={14} className="text-surface-500 shrink-0" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search projects..."
+              aria-label="Search projects"
             />
           </div>
         </div>
@@ -143,9 +148,10 @@ export default function ProjectBrowser({
         {/* Project Grid */}
         <div className="flex-1 overflow-y-auto p-m3-ml">
           {isLoading ? (
-            <div className="grid grid-cols-3 gap-m3-ms">
+            <div className="grid grid-cols-3 gap-m3-ms" role="status" aria-live="polite" aria-busy="true">
+              <span className="sr-only">Loading saved projects…</span>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="ceramic-well aspect-[4/3] animate-pulse" />
+                <div key={i} aria-hidden="true" className="skeleton-image aspect-[4/3]" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
@@ -175,13 +181,20 @@ export default function ProjectBrowser({
                 <div
                   key={project.id}
                   className="ceramic-pad project-tile group overflow-hidden"
-                  onClick={() => { onLoad?.(project.id); onClose(); }}
                 >
+                  {/* Keyboard-focusable open target covering the tile */}
+                  <button
+                    type="button"
+                    onClick={() => { onLoad?.(project.id); onClose(); }}
+                    className="project-tile-open"
+                    aria-label={`Open project ${project.name || 'Untitled'}`}
+                  />
+
                   {/* Thumbnail */}
                   <div className="aspect-[4/3] ceramic-well overflow-hidden" style={{ borderRadius: 12 }}>
                     <img
                       src={getProjectThumbUrl(project.id)}
-                      alt={project.name}
+                      alt=""
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       onError={(e) => { e.target.style.display = 'none'; }}
                     />
@@ -190,26 +203,27 @@ export default function ProjectBrowser({
                   {/* Info */}
                   <div className="p-m3-ms">
                     {renamingId === project.id ? (
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 relative z-20">
                         <input
                           value={renameValue}
                           onChange={e => setRenameValue(e.target.value)}
                           onClick={e => e.stopPropagation()}
                           onKeyDown={e => { if (e.key === 'Enter') setRenamingId(null); if (e.key === 'Escape') setRenamingId(null); }}
                           autoFocus
+                          aria-label="Project name"
                           className="c-input project-tile-rename flex-1"
                         />
-                        <button onClick={(e) => { e.stopPropagation(); setRenamingId(null); }} className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
-                          <Check size={12} />
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setRenamingId(null); }} aria-label="Save project name" className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
+                          <Check size={12} aria-hidden="true" />
                         </button>
                       </div>
                     ) : (
                       <h3 className="item-title text-xs font-bold truncate">{project.name || 'Untitled'}</h3>
                     )}
                     <div className="flex items-center gap-m3-sm mt-m3-xs card-sub">
-                      <span className="flex items-center gap-m3-xs"><Layers size={9} />{project.layerCount || 0} layers</span>
+                      <span className="flex items-center gap-m3-xs"><Layers size={9} aria-hidden="true" />{project.layerCount || 0} layers</span>
                       <span>·</span>
-                      <span className="flex items-center gap-m3-xs"><Clock size={9} />{timeAgo(project.updatedAt)}</span>
+                      <span className="flex items-center gap-m3-xs"><Clock size={9} aria-hidden="true" />{timeAgo(project.updatedAt)}</span>
                     </div>
                   </div>
 
@@ -219,27 +233,33 @@ export default function ProjectBrowser({
                     onClick={e => e.stopPropagation()}
                   >
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); setRenamingId(project.id); setRenameValue(project.name || ''); }}
                       className="c-btn c-btn--ceramic c-btn--sm ceramic-icon-btn project-tile-action"
                       title="Rename"
+                      aria-label={`Rename ${project.name || 'Untitled'}`}
                     >
-                      <Pencil size={14} />
+                      <Pencil size={14} aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); onExport?.(project.id); }}
                       className="c-btn c-btn--ceramic c-btn--sm ceramic-icon-btn project-tile-action"
                       title="Export .dmd"
+                      aria-label={`Export ${project.name || 'Untitled'} as .dmd`}
                     >
-                      <FileDown size={14} />
+                      <FileDown size={14} aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }}
                       className={`c-btn c-btn--sm ceramic-icon-btn project-tile-action ${
                         confirmDeleteId === project.id ? 'c-btn--danger project-tile-action--confirm' : 'c-btn--ceramic'
                       }`}
                       title={confirmDeleteId === project.id ? 'Click again to confirm' : 'Delete'}
+                      aria-label={confirmDeleteId === project.id ? `Confirm delete ${project.name || 'Untitled'}` : `Delete ${project.name || 'Untitled'}`}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>

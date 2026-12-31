@@ -214,7 +214,7 @@ export function ImageUpload({ label, image, onImageChange, onClear, compact = fa
         {label && <label className="section-label">{label}</label>}
         <div className="image-card relative">
           <img src={imageToDataUrl(image.base64, image.mimeType)} alt="Uploaded" className={`w-full object-cover ${compact ? 'max-h-32' : 'max-h-48'}`} />
-          <button onClick={onClear} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn absolute top-2 right-2 z-10" title="Remove image">
+          <button onClick={onClear} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn absolute top-2 right-2 z-10" title="Remove image" aria-label="Remove image">
             <X size={12} />
           </button>
         </div>
@@ -230,21 +230,22 @@ export function ImageUpload({ label, image, onImageChange, onClear, compact = fa
         onDrop={handleDrop}
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
+        aria-busy={loading}
         className={`ceramic-well ceramic-dropzone flex flex-col items-center justify-center cursor-pointer ${
           compact ? 'py-5' : 'py-8'
         } ${dragOver ? 'ceramic-dropzone--active' : ''}`}
       >
         {loading ? (
-          <div className="spinner" />
+          <div className="spinner" aria-hidden="true" />
         ) : (
-          <div className="ceramic-pad flex items-center justify-center mb-2" style={{ width: 36, height: 36, borderRadius: 12 }}>
+          <div className="ceramic-pad flex items-center justify-center mb-2" style={{ width: 36, height: 36, borderRadius: 12 }} aria-hidden="true">
             <Upload size={16} className="text-surface-500" />
           </div>
         )}
-        <span className="text-[11px] text-surface-500 font-medium">
-          {loading ? 'Processing...' : (multiple ? 'Click or drop images' : 'Click or drop image')}
+        <span className="text-[11px] text-surface-500 font-medium" role="status" aria-live="polite">
+          {loading ? 'Processing image…' : (multiple ? 'Click or drop images' : 'Click or drop image')}
         </span>
-        <input ref={inputRef} type="file" accept="image/*" multiple={multiple} className="hidden" onChange={handleInputChange} />
+        <input ref={inputRef} type="file" accept="image/*" multiple={multiple} className="hidden" onChange={handleInputChange} aria-label={label || 'Upload image'} />
       </div>
     </div>
   );
@@ -304,8 +305,8 @@ export function EmptyState({ icon: Icon, title, description, action, compact = f
 export function ErrorBanner({ error, onDismiss }) {
   if (!error) return null;
   return (
-    <div className="ceramic-pad error-banner flex items-center gap-3 text-[13px] animate-slide-up mb-4">
-      <AlertCircle size={15} className="shrink-0" />
+    <div role="alert" className="ceramic-pad error-banner flex items-center gap-3 text-[13px] animate-slide-up mb-4">
+      <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
       <span className="flex-1">{error}</span>
       <button onClick={onDismiss} className="c-btn c-btn--ghost c-btn--sm shrink-0">Dismiss</button>
     </div>
@@ -315,27 +316,45 @@ export function ErrorBanner({ error, onDismiss }) {
 // ─── Loading Button ─────────────────────────────────────────────
 export function LoadingButton({ onClick, disabled, loading, icon: Icon, label, loadingLabel, className = 'btn-accent' }) {
   return (
-    <button onClick={onClick} disabled={disabled || loading} className={`${className} px-5 py-2.5 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-2 transition-all`}>
-      {loading ? <><div className="spinner" /> {loadingLabel || 'Processing...'}</> : <>{Icon && <Icon size={15} />} {label}</>}
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled || loading}
+      aria-busy={loading}
+      className={`${className} px-5 py-2.5 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-2 transition-all`}
+    >
+      {loading ? (
+        <>
+          <span className="spinner" aria-hidden="true" />
+          <span role="status" aria-live="polite">{loadingLabel || 'Processing…'}</span>
+        </>
+      ) : (
+        <>
+          {Icon && <Icon size={15} aria-hidden="true" />}
+          <span>{label}</span>
+        </>
+      )}
     </button>
   );
 }
 
 // ─── Skeleton Loader ────────────────────────────────────────────
-export function SkeletonLoader({ lines = 1, className = '' }) {
+export function SkeletonLoader({ lines = 1, className = '', label = 'Loading' }) {
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-3 ${className}`} role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">{label}</span>
       {Array.from({ length: lines }).map((_, i) => (
-        <div key={i} className="skeleton-line" style={{ width: `${85 - i * 12}%`, animationDelay: `${i * 80}ms` }} />
+        <div key={i} aria-hidden="true" className="skeleton-line" style={{ width: `${85 - i * 12}%`, animationDelay: `${i * 80}ms` }} />
       ))}
     </div>
   );
 }
 
-export function SkeletonImage({ aspectRatio = '16/9', className = '' }) {
+export function SkeletonImage({ aspectRatio = '16/9', className = '', label = 'Loading preview' }) {
   return (
-    <div className={`skeleton-image ${className}`} style={{ aspectRatio }}>
-      <div className="skeleton-shimmer" />
+    <div className={`skeleton-image ${className}`} style={{ aspectRatio }} role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      <div className="skeleton-shimmer" aria-hidden="true" />
     </div>
   );
 }
@@ -344,8 +363,8 @@ export function SkeletonImage({ aspectRatio = '16/9', className = '' }) {
 export function Toast({ message, visible, onHide }) {
   if (!visible) return null;
   return (
-    <div className="ceramic-pad app-toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[900] animate-slide-up flex items-center gap-3">
-      <span className="c-brand-dot shrink-0" style={{ width: 22, height: 22, borderRadius: 8 }}>
+    <div role="status" aria-live="polite" className="ceramic-pad app-toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[900] animate-slide-up flex items-center gap-3">
+      <span className="c-brand-dot shrink-0" style={{ width: 22, height: 22, borderRadius: 8 }} aria-hidden="true">
         <Check size={11} />
       </span>
       {message}
