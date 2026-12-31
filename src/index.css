@@ -71,13 +71,23 @@
   --spacing-m3-3xl: var(--md-sys-spacing-3xl);
 }
 
+/* ── Focus Ring Tokens (matte-ceramic) ────────────
+   Pack 04 draws keyboard focus as a 2px `var(--fg)` outline with a 2px
+   offset. These tokens keep that same vocabulary for rings that must sit on
+   a milled well (inputs, textareas) or replace an element's recess shadow, so
+   basalt and porcelain resolve to the same sculpted ring. */
+:root {
+  --focus-ring-color: var(--fg);
+  --focus-ring-well: var(--recess), 0 0 0 2px var(--fg);
+  --shimmer-sheen: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
 /* ── Reset ─────────────────────────────────────── */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 *:focus { outline: none; }
 *:focus-visible {
-  outline: 2px solid rgba(16,185,129,0.5);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 body {
@@ -105,7 +115,7 @@ body {
 
 textarea:focus-visible, input:focus-visible, select:focus-visible {
   outline: none;
-  box-shadow: var(--recess), 0 0 0 2px rgba(16,185,129,0.35);
+  box-shadow: var(--focus-ring-well);
 }
 
 /* ── Sculpted Ceramic Surfaces (pack 04) ────────── */
@@ -206,7 +216,7 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
 .input-field::placeholder { color: var(--fg-muted); }
 .input-field:focus {
   background: var(--well);
-  box-shadow: var(--recess), 0 0 0 2px rgba(16,185,129,0.35);
+  box-shadow: var(--focus-ring-well);
 }
 .input-field:hover:not(:focus) {
   box-shadow: var(--recess), 0 0 0 1px var(--divider);
@@ -224,11 +234,12 @@ select.input-field {
 
 textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 
-/* ── Spinner ────────────────────────────────────── */
+/* ── Spinner (ceramic clay ring, no neon) ───────── */
 .spinner {
   width: 16px; height: 16px;
-  border: 2px solid rgba(16,185,129,0.2);
-  border-top-color: #FFEB28;
+  flex-shrink: 0;
+  border: 2px solid var(--divider);
+  border-top-color: var(--fg);
   border-radius: 50%;
   animation: spin 0.65s linear infinite;
 }
@@ -648,7 +659,7 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 .divider { height: 1px; background: var(--divider); }
 .divider-accent { height: 1px; background: var(--divider); }
 
-/* ── Empty State ────────────────────────────────── */
+/* ── Empty State (ceramic pad icon, milled copy) ── */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -659,17 +670,45 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 }
 .empty-state-icon {
   width: 52px; height: 52px;
-  border-radius: 14px;
-  background: rgba(16,185,129,0.1);
-  border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 16px;
+  background: var(--pad);
+  color: var(--fg-secondary);
+  box-shadow: var(--raise);
   display: flex; align-items: center; justify-content: center;
   margin-bottom: var(--md-sys-spacing-md);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.empty-state--compact {
+  padding: var(--md-sys-spacing-lg) var(--md-sys-spacing-sm);
+}
+.empty-state--compact .empty-state-icon {
+  width: 40px; height: 40px;
+  border-radius: 13px;
+  box-shadow: var(--raise-sm);
+  margin-bottom: var(--md-sys-spacing-sm);
+}
+.empty-state-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.empty-state-copy {
+  margin-top: 4px;
+  max-width: 38ch;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.empty-state-action {
+  margin-top: var(--md-sys-spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-sm);
 }
 
 
 
-/* ── Skeleton Loaders ──────────────────────────── */
+/* ── Skeleton Loaders (milled wells with a ceramic sheen) ── */
 @keyframes skeleton-shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
@@ -678,7 +717,8 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 .skeleton-line {
   height: 10px;
   border-radius: 6px;
-  background: rgba(16,185,129,0.15);
+  background: var(--well);
+  box-shadow: var(--recess);
   position: relative;
   overflow: hidden;
 }
@@ -686,21 +726,32 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(16,185,129,0.1), transparent);
+  background: linear-gradient(90deg, transparent, var(--shimmer-sheen), transparent);
   animation: skeleton-shimmer 1.5s infinite;
 }
 
 .skeleton-image {
-  border-radius: 10px;
-  background: rgba(16,185,129,0.15);
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: var(--recess);
   position: relative;
   overflow: hidden;
 }
 .skeleton-shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(16,185,129,0.1), transparent);
+  background: linear-gradient(90deg, transparent, var(--shimmer-sheen), transparent);
   animation: skeleton-shimmer 1.5s infinite;
+}
+
+/* Loading feedback: keep the cue, drop the loop for reduced-motion users. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+  .skeleton-line::after,
+  .skeleton-shimmer { animation: none; }
+  .animate-slide-up,
+  .animate-fade-in,
+  .animate-scale-in { animation: none; }
 }
 
 /* ── Advanced Settings Slider ──────────────────── */
@@ -1034,7 +1085,7 @@ input[type="color"]::-webkit-color-swatch {
   }
   .input-field:focus {
     background: var(--well) !important;
-    box-shadow: var(--recess), 0 0 0 2px rgba(16, 185, 129, 0.35) !important;
+    box-shadow: var(--focus-ring-well) !important;
   }
   
   /* Buttons and overlays */
