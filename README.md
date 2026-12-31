@@ -99,6 +99,24 @@ The migration is incremental — the shell came first, the control surfaces seco
 | Project browser (`ProjectBrowser.jsx`) | `c-search` milled search well, `ceramic-pad project-tile` tiles, `c-brand-dot` header, `c-btn--danger` delete confirm |
 | Advanced settings (`AdvancedSettings.jsx`) | `c-accordion` / `acc-trigger` / `acc-chev` / `acc-body`, `c-input`, `c-segment` threshold, `c-switch` |
 
+#### Responsive spacing
+
+One breakpoint pair covers the whole app: **mobile ≤767px**, **desktop ≥768px** —
+the same pixel as Tailwind's `md:` (`48rem`), so `md:hidden` / `md:grid-cols-3`
+utilities and the stylesheet blocks flip together. The `@theme` M3 scale is the
+desktop rhythm; the mobile block retunes the `--md-sys-spacing-*` source tokens
+(4/10/14/20/28/38/54/72/90px → 4/8/12/16/22/28/40/52/64px), so every `p-m3-*`,
+`px-m3-*` and `space-y-m3-*` utility responds without a per-component override.
+
+Gutters, panel padding and the floating canvas offsets come from a small set of
+rhythm tokens in `:root` — `--gutter` (14px desktop · 12px mobile) and
+`--canvas-safe-top` / `--canvas-safe-top-paint` / `--canvas-paint-top` /
+`--canvas-hint-top` — instead of scattered literals, and the mobile panels,
+bottom action bar and toast add `env(safe-area-inset-bottom)`.
+
+The audit that drove this (measured at 360px and 1440px, with the findings it
+fixed) is in [`docs/RESPONSIVE-SPACING.md`](docs/RESPONSIVE-SPACING.md).
+
 Because the pack stylesheet is loaded **after** `index.css`, its unlayered `.c-*` rules outrank single-class helpers. Every local helper that must win is therefore doubled (`.c-btn.ceramic-icon-btn`, `.c-header-bar.project-bar`, `.ceramic-pad.layer-tile`, `.ceramic-pad.project-tile`); `npm test` guards those selectors.
 
 ---
@@ -168,6 +186,9 @@ sticherr/
 │           ├── MentionTextarea.jsx   # @mention autocomplete with syntax highlighting
 │           └── ProjectBrowser.jsx    # Project list, search, load/delete modal
 │
+├── docs/
+│   └── RESPONSIVE-SPACING.md         # Audit: spacing across the mobile/desktop breakpoints
+│
 └── public/
     ├── favicon.svg
     └── _redirects                    # SPA routing for static hosts
@@ -184,7 +205,7 @@ and `scripts/` holds the `node:test` checks run by `npm test`.
 |--------|---------|-------------|
 | **Dev** | `npm run dev` | Start Vite dev server with HMR on port 3002 |
 | **Build** | `npm run build` | Production build to `dist/` |
-| **Test** | `npm test` | Design pack + token bridge regression checks |
+| **Test** | `npm test` | Design pack, token bridge, UI-state and responsive-spacing checks |
 | **Server** | `npm run server` | Start Express production server |
 | **Lint** | `npm run lint` | Run ESLint |
 
