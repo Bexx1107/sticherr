@@ -82,6 +82,22 @@
   --shimmer-sheen: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
+/* ── Layout Rhythm Tokens (responsive) ──────────────
+   Single source for the gutters, panel padding and canvas offsets that used
+   to be literals scattered through the mobile media block and inline styles.
+   The `@theme` M3 scale above is the desktop (≥768px) rhythm; the mobile
+   block further down retunes the scale's source tokens, so every `p-m3-*` /
+   `space-y-m3-*` utility responds without a per-component override. */
+:root {
+  /* Horizontal gutter shared by the shell, modals, overlays and toolbars. */
+  --gutter: var(--md-sys-spacing-ms);          /* 14px desktop · 12px mobile */
+  /* Room the floating canvas toolbars claim above the canvas column. */
+  --canvas-safe-top: 3.5rem;
+  --canvas-safe-top-paint: 5rem;
+  --canvas-paint-top: 4rem;
+  --canvas-hint-top: 6.5rem;
+}
+
 /* ── Reset ─────────────────────────────────────── */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 *:focus { outline: none; }
@@ -331,22 +347,22 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   flex-shrink: 0;
   overflow-y: auto;
   border-right: 1px solid var(--divider);
-  padding: 16px;
+  padding: var(--gutter);
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--gutter);
 }
 
 /* ── Control Cards (Sculpted Ceramic Pads) ──────── */
 .control-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--md-sys-spacing-ms);
   background: var(--pad);
   border: 0;
   border-radius: 20px;
-  padding: 20px;
+  padding: var(--md-sys-spacing-md);
   box-shadow: var(--raise);
   transition: background 150ms ease, box-shadow 140ms ease;
 }
@@ -464,7 +480,7 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 .c-nav-well.paint-controls-bar {
   gap: 4px;
   padding: 5px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - var(--gutter) * 2);
 }
 .c-nav-btn.canvas-tool-btn {
   width: 34px;
@@ -505,8 +521,18 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   font-size: 0.68rem;
   font-weight: 600;
   color: var(--fg-secondary);
-  max-width: 92vw;
+  max-width: calc(100vw - var(--gutter) * 2);
   text-align: center;
+}
+/* Bottom canvas action bar shares the toolbars' gutter so all floating
+   chrome on the canvas keeps one edge. */
+.canvas-actions-bar {
+  max-width: calc(100vw - var(--gutter) * 2);
+}
+/* Toast floats above the canvas: honour the phone's home indicator. */
+.ceramic-pad.app-toast {
+  max-width: calc(100vw - var(--gutter) * 2);
+  bottom: calc(var(--md-sys-spacing-lg) + env(safe-area-inset-bottom, 0px));
 }
 .studio-preview {
   flex: 1;
@@ -823,11 +849,32 @@ input[type="color"]::-webkit-color-swatch {
   border-radius: 4px;
 }
 
-/* ── Mobile Responsiveness ──────────────────────── */
+/* ── Mobile Responsiveness ────────────────────────
+   One breakpoint pair for the whole app: mobile ≤767px, desktop ≥768px.
+   That is byte-for-byte the Tailwind `md:` breakpoint (48rem), so the
+   `md:hidden` / `md:grid-cols-3` utilities in JSX and these blocks flip on
+   the same pixel — no viewport falls between them. */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-@media (max-width: 768px) {
+/* Phone spacing scale: the same rhythm at a tighter amplitude. The desktop
+   M3 scale reserves 20–90px per step, which a 360px viewport cannot pay, so
+   the `--md-sys-spacing-*` source tokens are retuned here and every `m3-*`
+   utility (`p-m3-md`, `px-m3-ml`, `space-y-m3-xs`, …) follows. */
+@media (max-width: 767px) {
+  :root {
+    --md-sys-spacing-sm: 8px;
+    --md-sys-spacing-ms: 12px;
+    --md-sys-spacing-md: 16px;
+    --md-sys-spacing-ml: 22px;
+    --md-sys-spacing-lg: 28px;
+    --md-sys-spacing-xl: 40px;
+    --md-sys-spacing-2xl: 52px;
+    --md-sys-spacing-3xl: 64px;
+  }
+}
+
+@media (max-width: 767px) {
   /* Prevent canvas scroll trap: split container becomes full height column */
   .studio-split {
     flex-direction: column;
@@ -843,7 +890,7 @@ input[type="color"]::-webkit-color-swatch {
     height: 100% !important;
     flex: 1;
     min-height: 0;
-    padding: 12px !important;
+    padding: var(--gutter);
     overflow: hidden;
   }
   .studio-split.mobile-tab-canvas .studio-controls {
@@ -862,7 +909,7 @@ input[type="color"]::-webkit-color-swatch {
     height: 100% !important;
     flex: 1;
     border-right: none;
-    padding: 14px 12px 32px !important;
+    padding: var(--gutter) var(--gutter) calc(var(--md-sys-spacing-xl) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -885,7 +932,7 @@ input[type="color"]::-webkit-color-swatch {
     height: 100% !important;
     flex: 1;
     border-right: none;
-    padding: 14px 12px 32px !important;
+    padding: var(--gutter) var(--gutter) calc(var(--md-sys-spacing-xl) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -919,10 +966,11 @@ input[type="color"]::-webkit-color-swatch {
     touch-action: none;
   }
 
-  /* Toolbars on mobile */
-  .canvas-mode-toolbar, .paint-controls-bar {
-    border-radius: 14px !important;
-    padding: 6px 10px !important;
+  /* Toolbars on mobile: tighter than desktop, and they keep the gutter edge. */
+  .c-nav-well.canvas-mode-toolbar,
+  .c-nav-well.paint-controls-bar {
+    border-radius: 14px;
+    padding: var(--md-sys-spacing-xs);
   }
 }
 
@@ -948,7 +996,7 @@ input[type="color"]::-webkit-color-swatch {
 /* Mobile app header: pack .c-header-bar floats as a raised ceramic bar. */
 .c-header-bar.mobile-app-header {
   display: flex;
-  margin: 10px 12px 0;
+  margin: var(--md-sys-spacing-sm) var(--gutter) 0;
   flex-shrink: 0;
   z-index: 20;
 }
@@ -967,7 +1015,7 @@ input[type="color"]::-webkit-color-swatch {
   .mobile-stitcher-tabs {
     display: flex;
     justify-content: center;
-    padding: 10px 12px 4px;
+    padding: var(--md-sys-spacing-sm) var(--gutter) var(--md-sys-spacing-xs);
   }
   .mobile-stitcher-tabs .c-nav-well {
     display: flex;
