@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, FolderOpen, Trash2, Download, Pencil, Check, Upload, Search, Clock, Layers, FileDown } from 'lucide-react';
 import { getProjectThumbUrl } from '../../lib/api';
+import { EmptyState } from '../Shared';
 
 function timeAgo(ts) {
   if (!ts) return '';
@@ -148,17 +149,26 @@ export default function ProjectBrowser({
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="ceramic-pad flex items-center justify-center mb-m3-md" style={{ width: 56, height: 56, borderRadius: 18 }}>
-                <FolderOpen size={24} className="text-surface-500" />
-              </div>
-              <p className="text-sm font-semibold text-surface-400 mb-1">
-                {search ? 'No projects match your search' : 'No saved projects yet'}
-              </p>
-              <p className="text-[11px] text-surface-500">
-                {search ? 'Try a different search term' : 'Start editing in Sticherr to create your first project'}
-              </p>
-            </div>
+            <EmptyState
+              icon={search ? Search : FolderOpen}
+              title={search ? 'No projects match your search' : 'No saved projects yet'}
+              description={
+                search
+                  ? `Nothing matches "${search.trim()}". Try a shorter term or clear the search.`
+                  : 'Start editing in Sticherr to create your first project, or import a .dmd file.'
+              }
+              action={
+                search ? (
+                  <button type="button" onClick={() => setSearch('')} className="c-btn c-btn--ceramic c-btn--sm">
+                    <X size={12} /> Clear search
+                  </button>
+                ) : (
+                  <button type="button" onClick={handleImportClick} className="c-btn c-btn--ceramic c-btn--sm">
+                    <Upload size={12} /> Import .dmd
+                  </button>
+                )
+              }
+            />
           ) : (
             <div className="grid grid-cols-3 gap-m3-ms">
               {filtered.map(project => (

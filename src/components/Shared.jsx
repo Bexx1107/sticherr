@@ -282,6 +282,24 @@ export function ImageResult({ image, text, filename = 'generated.png' }) {
   );
 }
 
+// ─── Empty State ────────────────────────────────────────────────
+// Shared ceramic empty state: raised pad icon, title, one-line guidance and
+// an optional primary action. Used wherever a surface has nothing to show yet.
+export function EmptyState({ icon: Icon, title, description, action, compact = false, className = '' }) {
+  return (
+    <div className={`empty-state ${compact ? 'empty-state--compact' : ''} ${className}`.trim()}>
+      {Icon && (
+        <div className="empty-state-icon" aria-hidden="true">
+          <Icon size={compact ? 18 : 26} />
+        </div>
+      )}
+      <p className="empty-state-title">{title}</p>
+      {description && <p className="empty-state-copy">{description}</p>}
+      {action && <div className="empty-state-action">{action}</div>}
+    </div>
+  );
+}
+
 // ─── Error Banner ───────────────────────────────────────────────
 export function ErrorBanner({ error, onDismiss }) {
   if (!error) return null;

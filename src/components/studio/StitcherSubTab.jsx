@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { usePersistedState, usePersistedImage, usePersistedImages } from '../../lib/usePersistedState';
 import { Scissors, Undo2, RotateCcw, Save, Download, Eye, EyeOff, Trash2, ChevronUp, ChevronDown, RefreshCw, ImagePlus, X, FolderOpen, FileDown, Upload, CheckCircle, Loader2, MousePointer2, Move, FlipHorizontal, FlipVertical, ChevronRight, Paintbrush, Eraser, Undo, Redo, Circle, SunMedium, ZoomIn, ZoomOut, Maximize, Layers } from 'lucide-react';
-import { ImageUpload, ErrorBanner, LoadingButton } from '../Shared';
+import { ImageUpload, ErrorBanner, LoadingButton, EmptyState } from '../Shared';
 import { stitcherEdit } from '../../lib/floyo';
 import { resizeImage, downloadImage } from '../../lib/imageUtils';
 import { MODELS, MODEL_DISPLAY } from '../../lib/constants';
@@ -1591,11 +1591,12 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
           <div className="flex items-center justify-between"><h3 className="section-label">Layers</h3><span className="c-badge">{layers.length}</span></div>
 
           {layers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-m3-lg text-center text-surface-500 space-y-m3-xs">
-              <Layers size={20} className="opacity-40" />
-              <p className="text-xs">No edit layers generated yet.</p>
-              <p className="text-[10px] opacity-70">Define an edit area and write a prompt to generate your first edit layer.</p>
-            </div>
+            <EmptyState
+              compact
+              icon={Layers}
+              title="No edit layers yet"
+              description="Define an edit area and write a prompt to generate your first edit layer."
+            />
           ) : (
             <div className="space-y-m3-sm">
               <div className="space-y-m3-xs">
@@ -1916,17 +1917,20 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             </div>
           </div>
         ) : !loading ? (
-          <div className="empty-state flex-1">
-            <div className="empty-state-icon"><Scissors size={28} className="text-white" /></div>
-            <h3 className="text-lg font-bold text-surface-300 mb-2">Sticherr</h3>
-            <p className="text-sm text-surface-500 max-w-xs">Upload an image, select an area, and edit it with AI while keeping everything else intact.</p>
-            <button
-              onClick={() => setMobileTab('controls')}
-              className="md:hidden mt-4 btn-mint flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold cursor-pointer border border-mint/40"
-            >
-              <Scissors size={14} /> Open Controls & Setup
-            </button>
-          </div>
+          <EmptyState
+            className="flex-1"
+            icon={Scissors}
+            title="Sticherr"
+            description="Upload an image, select an area, and edit it with AI while keeping everything else intact."
+            action={
+              <button
+                onClick={() => setMobileTab('controls')}
+                className="c-btn c-btn--primary ceramic-mobile-only"
+              >
+                <Scissors size={14} /> Open Controls & Setup
+              </button>
+            }
+          />
         ) : (
           <div className="w-full max-w-2xl animate-slide-up mx-auto">
             <div className="skeleton-image rounded-lg" style={{ aspectRatio: '16/9' }}><div className="skeleton-shimmer" /></div>
