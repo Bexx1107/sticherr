@@ -99,9 +99,9 @@ export default function App() {
         </button>
 
         {/* Sidebar Content (hidden when collapsed) */}
-        <div className={`flex flex-col h-full w-[280px] overflow-hidden transition-opacity duration-200 ${isSidebarCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <div className={`flex flex-col h-full w-full overflow-hidden transition-opacity duration-200 ${isSidebarCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           {/* Brand */}
-          <div className="item-left justify-between px-5 py-4 shrink-0" style={{ gap: '8px' }}>
+          <div className="item-left justify-between px-m3-md py-m3-ms shrink-0" style={{ gap: '8px' }}>
             <div className="item-left" style={{ gap: '8px' }}>
               <div className="c-brand-dot !w-8 !h-8 !rounded-[13px] !text-[13px] shrink-0" style={{ boxShadow: 'var(--primary-raise)' }}>
                 <Scissors size={16} />
@@ -123,10 +123,10 @@ export default function App() {
           </div>
 
           {/* Separator */}
-          <div className="divider" style={{ margin: '0 20px' }} />
+          <div className="divider mx-m3-md" />
 
           {/* Configurations */}
-          <div className="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
+          <div className="flex-1 p-m3-md overflow-y-auto flex flex-col gap-m3-ms">
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -212,7 +212,7 @@ export default function App() {
           </div>
 
           {/* Footer */}
-          <div className="card-sub px-5 py-3 select-none">
+          <div className="card-sub px-m3-md py-m3-ms select-none">
             Sticherr v1.2
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function App() {
 
         {/* Mobile Disclaimer Toast (auto-dismisses) */}
         {showMobileNotice && (
-          <div className="md:hidden fixed top-14 left-3 right-3 z-50 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-900/95 border border-amber-500/40 text-surface-200 text-xs shadow-2xl backdrop-blur-md animate-slide-up">
+          <div className="md:hidden fixed top-14 left-[var(--gutter)] right-[var(--gutter)] z-50 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-900/95 border border-amber-500/40 text-surface-200 text-xs shadow-2xl backdrop-blur-md animate-slide-up">
             <div className="flex items-center gap-2.5">
               <AlertTriangle size={15} className="text-amber-400 shrink-0" />
               <span className="leading-snug">

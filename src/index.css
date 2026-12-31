@@ -482,6 +482,14 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   padding: 5px;
   max-width: calc(100vw - var(--gutter) * 2);
 }
+/* The paint bar stacks under the mode toolbar and the mask hint under both;
+   the offsets live in the canvas rhythm tokens so the stack stays in step
+   with the canvas column's `padding-top`. */
+.c-nav-well.paint-controls-bar {
+  top: var(--canvas-paint-top);
+  left: 50%;
+  transform: translateX(-50%);
+}
 .c-nav-btn.canvas-tool-btn {
   width: 34px;
   height: 34px;
@@ -528,6 +536,7 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
    chrome on the canvas keeps one edge. */
 .canvas-actions-bar {
   max-width: calc(100vw - var(--gutter) * 2);
+  bottom: calc(var(--md-sys-spacing-md) + env(safe-area-inset-bottom, 0px));
 }
 /* Toast floats above the canvas: honour the phone's home indicator. */
 .ceramic-pad.app-toast {

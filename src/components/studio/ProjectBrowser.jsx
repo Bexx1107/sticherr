@@ -147,8 +147,10 @@ export default function ProjectBrowser({
 
         {/* Project Grid */}
         <div className="flex-1 overflow-y-auto p-m3-ml">
+          {/* Two tiles per row on phones: three columns plus the 3 × 28px action
+              overlay overflowed a 78px tile on a 360px viewport. */}
           {isLoading ? (
-            <div className="grid grid-cols-3 gap-m3-ms" role="status" aria-live="polite" aria-busy="true">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-m3-ms" role="status" aria-live="polite" aria-busy="true">
               <span className="sr-only">Loading saved projects…</span>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} aria-hidden="true" className="skeleton-image aspect-[4/3]" />
@@ -176,7 +178,7 @@ export default function ProjectBrowser({
               }
             />
           ) : (
-            <div className="grid grid-cols-3 gap-m3-ms">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-m3-ms">
               {filtered.map(project => (
                 <div
                   key={project.id}

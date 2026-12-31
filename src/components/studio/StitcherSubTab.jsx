@@ -1705,7 +1705,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
       <div className={`studio-preview relative ${theme === 'light' ? 'canvas-light' : ''}`} ref={containerRef}>
         {/* Canvas Mode Toolbar (pack: milled nav well with ceramic pads) */}
         {currentImage && (
-          <div className="c-nav-well canvas-mode-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar"
+          <div className="c-nav-well canvas-mode-toolbar absolute top-4 left-1/2 -translate-x-1/2 z-10 overflow-x-auto no-scrollbar"
             role="toolbar" aria-label="Canvas tools"
           >
             <button
@@ -1765,8 +1765,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {/* Paint Controls Bar (pack: milled nav well with ceramic pads) */}
         {currentImage && canvasMode === 'paint' && (
-          <div className="c-nav-well paint-controls-bar absolute z-10 max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar"
-            style={{ top: '64px', left: '50%', transform: 'translateX(-50%)' }}
+          <div className="c-nav-well paint-controls-bar absolute z-10 overflow-x-auto no-scrollbar"
             role="toolbar" aria-label="Paint tools"
           >
             {/* Tool toggle */}
@@ -1872,7 +1871,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
         {/* Mask tool hint (ceramic pad) */}
         {currentImage && canvasMode === 'paint' && (paintTool === 'mask' || paintTool === 'unmask') && (
           <div className="ceramic-pad paint-hint absolute z-10 left-1/2 -translate-x-1/2"
-            style={{ top: canvasMode === 'paint' ? '6.5rem' : '5rem' }}>
+            style={{ top: 'var(--canvas-hint-top)' }}>
             {selectedLayerId
               ? `${paintTool === 'mask' ? '🎭 Masking' : '✨ Unmasking'}: Layer ${layers.findIndex(l => l.id === selectedLayerId) + 1} — click layer in panel to switch`
               : '⚠ Select a layer in the panel to use mask tools'
@@ -1882,7 +1881,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
         {currentImage ? (
           <div className="flex flex-col items-center justify-center w-full h-full p-m3-md"
-            style={{ paddingTop: canvasMode === 'paint' ? '5rem' : '3.5rem', overflow: 'hidden' }}
+            style={{ paddingTop: canvasMode === 'paint' ? 'var(--canvas-safe-top-paint)' : 'var(--canvas-safe-top)', overflow: 'hidden' }}
           >
             <div style={{
               transform: `translate(${panOffset.x}px, ${panOffset.y}px)`,
@@ -1902,7 +1901,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               />
             </div>
             {/* Bottom Actions Bar (Side-by-side on mobile, centered Download on desktop) */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 max-w-[calc(100vw-32px)]">
+            <div className="canvas-actions-bar absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
               <button
                 onClick={() => setMobileTab('controls')}
                 className="md:hidden btn-mint flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl shadow-xl text-xs font-bold cursor-pointer border border-mint/40 whitespace-nowrap"
