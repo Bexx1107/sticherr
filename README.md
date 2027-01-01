@@ -130,6 +130,17 @@ deliberately left alone, is in [`docs/FOCUS-AND-LOADING.md`](docs/FOCUS-AND-LOAD
 
 Because the pack stylesheet is loaded **after** `index.css`, its unlayered `.c-*` rules outrank single-class helpers. Every local helper that must win is therefore doubled (`.c-btn.ceramic-icon-btn`, `.c-header-bar.project-bar`, `.ceramic-pad.layer-tile`, `.ceramic-pad.project-tile`); `npm test` guards those selectors.
 
+#### Rename & keyboard access
+
+Renaming a saved project from the browser now writes through
+`renameProjectById(id, name)` in `useStitcherProject` (trimmed, blank-guarded,
+committed on Enter / check / blur, cancelled by Escape without closing the
+dialog). The layer list row name is a real `<button>` sharing `selectLayer()`
+with the pointer handler, every icon-only control in the canvas chrome has an
+`aria-label`, and the project browser takes focus on open and returns it to its
+opener on close. Details and the deliberately untouched pieces are in
+[`docs/RENAME-AND-KEYBOARD.md`](docs/RENAME-AND-KEYBOARD.md).
+
 ---
 
 ## 🚀 Quick Start
@@ -199,7 +210,8 @@ sticherr/
 │
 ├── docs/
 │   ├── RESPONSIVE-SPACING.md         # Audit: spacing across the mobile/desktop breakpoints
-│   └── FOCUS-AND-LOADING.md          # Contract: focus-ring tokens and loading classes
+│   ├── FOCUS-AND-LOADING.md          # Contract: focus-ring tokens and loading classes
+│   └── RENAME-AND-KEYBOARD.md        # Contract: project rename writes and keyboard/AT access
 │
 └── public/
     ├── favicon.svg
