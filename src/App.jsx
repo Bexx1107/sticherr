@@ -84,6 +84,7 @@ export default function App() {
 
       {/* Sidebar */}
       <aside 
+        id="sticherr-sidebar"
         className="sidebar-panel shrink-0 flex flex-col z-40 relative transition-all duration-300 ease-in-out"
         style={{ 
           width: isSidebarCollapsed ? '0px' : '280px'
@@ -94,8 +95,11 @@ export default function App() {
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           className="c-orb sidebar-toggle-orb absolute -right-5 top-7 z-30"
           title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!isSidebarCollapsed}
+          aria-controls="sticherr-sidebar"
         >
-          {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          {isSidebarCollapsed ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
         </button>
 
         {/* Sidebar Content (hidden when collapsed) */}

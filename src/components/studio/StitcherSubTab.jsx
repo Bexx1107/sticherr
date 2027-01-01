@@ -634,6 +634,15 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
   }, []);
 
   // ── Layer controls (must be defined before pointer handlers / keyboard effects) ──
+  // Selecting a layer from the list: highlight it, toggle its control panel and,
+  // unless the user is mid-paint, switch the canvas into transform mode. Shared
+  // by the pointer handler on the row and the keyboard-reachable name button.
+  const selectLayer = useCallback((id) => {
+    setSelectedLayerId(id);
+    setExpandedLayerId(prev => (prev === id ? null : id));
+    if (canvasMode !== 'paint') setCanvasMode('transform');
+  }, [canvasMode, setCanvasMode]);
+
   const toggleLayer = useCallback((id) => {
     setLayers(prev => prev.map(l => l.id === id ? { ...l, visible: !l.visible } : l));
     project.markDirty();
@@ -1420,21 +1429,24 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               onClick={() => setShowProjectBrowser(true)}
               className="c-orb"
               title="Browse projects"
+              aria-label="Browse projects"
             >
-              <FolderOpen size={14} />
+              <FolderOpen size={14} aria-hidden="true" />
             </button>
             <input
               value={project.projectName}
               onChange={e => project.renameProject(e.target.value)}
               className="c-input flex-1 min-w-0 font-semibold"
               placeholder="Project name..."
+              aria-label="Project name"
             />
             <button
               onClick={resetAll}
               className="c-orb"
               title="New project (Reset all)"
+              aria-label="New project (reset all)"
             >
-              <RotateCcw size={13} />
+              <RotateCcw size={13} aria-hidden="true" />
             </button>
             {project.isSaving ? (
               <Loader2 size={14} className="spin-icon" role="status" aria-label="Saving project" />
@@ -1521,12 +1533,12 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                     <img src={`data:${ref.mimeType};base64,${ref.base64}`} alt="" className="w-10 h-10 rounded object-cover shrink-0" />
                     <div className="flex-1 min-w-0 space-y-m3-xs">
                       <input value={ref.name || ''} onChange={e => updateRefName(i, e.target.value)}
-                        placeholder="Name (use @name)" className="c-input font-mono text-xs" />
+                        placeholder="Name (use @name)" aria-label={`Reference ${i + 1} name`} className="c-input font-mono text-xs" />
                       <input value={ref.instruction || ''} onChange={e => updateRefInstruction(i, e.target.value)}
-                        placeholder="Instruction (optional)" className="c-input text-[11px]" />
+                        placeholder="Instruction (optional)" aria-label={`Reference ${i + 1} instruction`} className="c-input text-[11px]" />
                     </div>
-                    <button onClick={() => removeRef(i)} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Remove reference">
-                      <X size={14} />
+                    <button onClick={() => removeRef(i)} className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Remove reference" aria-label={`Remove reference ${i + 1}`}>
+                      <X size={14} aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -1613,36 +1625,49 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                   const crop = layer.cropInsets || { top: 0, right: 0, bottom: 0, left: 0 };
                   return (
                     <div key={layer.id}
-                      onClick={() => { setSelectedLayerId(layer.id); setExpandedLayerId(prev => prev === layer.id ? null : layer.id); if (canvasMode !== 'paint') setCanvasMode('transform'); }}
+                      onClick={() => selectLayer(layer.id)}
                       className={`ceramic-pad layer-tile overflow-hidden ${
                         isSelected ? 'layer-tile--selected' : layer.visible ? '' : 'layer-tile--hidden'
                       }`}>
                       <div className="flex items-center gap-m3-sm px-m3-md py-m3-sm">
                         {/* Visibility */}
-                        <button onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id); }} className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title={layer.visible ? 'Hide layer' : 'Show layer'}>
+                        <button onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id); }}
+                          aria-label={`${layer.visible ? 'Hide' : 'Show'} layer ${actualIdx + 1}`}
+                          aria-pressed={layer.visible}
+                          className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title={layer.visible ? 'Hide layer' : 'Show layer'}>
                           {layer.visible ? <Eye size={14} className="text-mint" /> : <EyeOff size={14} className="text-surface-500" />}
                         </button>
-                        {/* Name */}
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[11px] font-semibold text-white truncate">{layer.prompt || 'Seamless Edit'}</div>
-
-                        </div>
+                        {/* Name — keyboard-reachable select + expand target */}
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); selectLayer(layer.id); }}
+                          aria-pressed={isSelected}
+                          aria-expanded={isExpanded}
+                          aria-controls={`layer-panel-${layer.id}`}
+                          className="layer-tile-select flex-1 min-w-0 text-left"
+                        >
+                          <span className="block text-[11px] font-semibold text-white truncate">{layer.prompt || 'Seamless Edit'}</span>
+                        </button>
                         {/* Controls */}
                         <div className="flex items-center gap-0.5" onClick={e => e.stopPropagation()}>
                           <button onClick={() => moveLayer(layer.id, 1)} disabled={actualIdx >= layers.length - 1}
+                            aria-label={`Move layer ${actualIdx + 1} up`}
                             className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Move up">
                             <ChevronUp size={14} />
                           </button>
                           <button onClick={() => moveLayer(layer.id, -1)} disabled={actualIdx <= 0}
+                            aria-label={`Move layer ${actualIdx + 1} down`}
                             className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Move down">
                             <ChevronDown size={14} />
                           </button>
                           <button onClick={() => handleRegen(layer.id)} disabled={isRegen}
                             aria-busy={isRegen}
+                            aria-label={`Regenerate layer ${actualIdx + 1}`}
                             className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Regenerate">
                             <RefreshCw size={13} className={isRegen ? 'spin-icon' : ''} />
                           </button>
                           <button onClick={() => deleteLayer(layer.id)}
+                            aria-label={`Delete layer ${actualIdx + 1}`}
                             className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Delete">
                             <Trash2 size={13} />
                           </button>
@@ -1651,12 +1676,13 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
                       {/* Per-layer feather + opacity sliders */}
                       {isExpanded && (
-                        <div className="ceramic-well layer-panel space-y-m3-xs">
+                        <div id={`layer-panel-${layer.id}`} className="ceramic-well layer-panel space-y-m3-xs">
                           <div className="slider-row">
                             <span className="text-[10px] font-medium text-surface-400 w-12">Feather</span>
                             <input type="range" min={0} max={60} step={1} value={layer.featherRadius}
                               onChange={e => updateLayerFeather(layer.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
+                              aria-label={`Feather radius for layer ${actualIdx + 1}`}
                               className="c-slider" />
                             <span className="text-[10px] font-mono text-surface-300 w-8 text-right">{layer.featherRadius}px</span>
                           </div>
@@ -1665,6 +1691,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                             <input type="range" min={0} max={100} step={1} value={layer.opacity ?? 100}
                               onChange={e => updateLayerOpacity(layer.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
+                              aria-label={`Opacity for layer ${actualIdx + 1}`}
                               className="c-slider" />
                             <span className="text-[10px] font-mono text-surface-300 w-8 text-right">{layer.opacity ?? 100}%</span>
                           </div>
@@ -1714,29 +1741,32 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             <button
               onClick={() => { setCanvasMode('select'); setSelectedLayerId(null); }}
               title="Select"
+              aria-label="Select tool"
               aria-pressed={canvasMode === 'select'}
               className="c-nav-btn"
             >
-              <MousePointer2 size={16} />
+              <MousePointer2 size={16} aria-hidden="true" />
             </button>
             {layers.length > 0 && (
               <button
                 onClick={() => setCanvasMode('transform')}
                 title="Transform"
+                aria-label="Transform tool"
                 aria-pressed={canvasMode === 'transform'}
                 className="c-nav-btn"
               >
-                <Move size={16} />
+                <Move size={16} aria-hidden="true" />
               </button>
             )}
             <div className="divider-vertical" />
             <button
               onClick={() => setCanvasMode('paint')}
               title="Paint"
+              aria-label="Paint tool"
               aria-pressed={canvasMode === 'paint'}
               className="c-nav-btn"
             >
-              <Paintbrush size={16} />
+              <Paintbrush size={16} aria-hidden="true" />
             </button>
             <div className="divider-vertical" />
             {/* Zoom Controls */}
@@ -1744,23 +1774,26 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <button onClick={handleZoomOut}
                 className="c-nav-btn canvas-tool-btn"
                 title="Zoom out"
+                aria-label="Zoom out"
               >
-                <ZoomOut size={15} />
+                <ZoomOut size={15} aria-hidden="true" />
               </button>
-              <span className="c-badge tabular-nums text-center select-none" style={{ minWidth: '46px' }}>
+              <span className="c-badge tabular-nums text-center select-none" style={{ minWidth: '46px' }} aria-live="polite">
                 {Math.round(zoomLevel * 100)}%
               </span>
               <button onClick={handleZoomIn}
                 className="c-nav-btn canvas-tool-btn"
                 title="Zoom in"
+                aria-label="Zoom in"
               >
-                <ZoomIn size={15} />
+                <ZoomIn size={15} aria-hidden="true" />
               </button>
               <button onClick={handleZoomFit}
                 className="c-nav-btn canvas-tool-btn"
                 title="Fit to screen"
+                aria-label="Fit to screen"
               >
-                <Maximize size={15} />
+                <Maximize size={15} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1820,6 +1853,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
             {paintTool === 'brush' && (
               <label className="flex items-center cursor-pointer">
                 <input type="color" value={brushColor} onChange={e => setBrushColor(e.target.value)}
+                  aria-label="Brush color"
                   className="w-7 h-7 rounded-lg cursor-pointer bg-transparent"
                   style={{ appearance: 'none', WebkitAppearance: 'none', padding: 0, border: '1.5px solid var(--divider)' }} />
               </label>
@@ -1827,27 +1861,30 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
             {/* Size */}
             <div className="flex items-center" style={{ gap: '5px' }}>
-              <Circle size={10} className="text-surface-500" />
+              <Circle size={10} className="text-surface-500" aria-hidden="true" />
               <input type="range" min={1} max={100} step={1} value={brushSize}
                 onChange={e => setBrushSize(Number(e.target.value))}
+                aria-label="Brush size"
                 className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-6 text-right">{brushSize}</span>
             </div>
 
             {/* Opacity */}
             <div className="flex items-center" style={{ gap: '5px' }}>
-              <span className="text-[9px] text-surface-500 font-medium">Op</span>
+              <span className="text-[9px] text-surface-500 font-medium" aria-hidden="true">Op</span>
               <input type="range" min={1} max={100} step={1} value={brushOpacity}
                 onChange={e => setBrushOpacity(Number(e.target.value))}
+                aria-label="Brush opacity"
                 className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-7 text-right">{brushOpacity}%</span>
             </div>
 
             {/* Hardness */}
             <div className="flex items-center" style={{ gap: '5px' }}>
-              <span className="text-[9px] text-surface-500 font-medium">Hd</span>
+              <span className="text-[9px] text-surface-500 font-medium" aria-hidden="true">Hd</span>
               <input type="range" min={0} max={100} step={5} value={brushHardness}
                 onChange={e => setBrushHardness(Number(e.target.value))}
+                aria-label="Brush hardness"
                 className="c-slider paint-slider" />
               <span className="text-[9px] font-mono text-surface-400 w-7 text-right">{brushHardness}%</span>
             </div>
@@ -1857,16 +1894,16 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
 
             {/* Undo / Redo / Clear */}
             <button onClick={paintUndo} disabled={undoStackRef.current.length === 0}
-              className="c-nav-btn canvas-tool-btn" title="Undo (Ctrl+Z)">
-              <Undo size={13} />
+              className="c-nav-btn canvas-tool-btn" title="Undo (Ctrl+Z)" aria-label="Undo paint stroke">
+              <Undo size={13} aria-hidden="true" />
             </button>
             <button onClick={paintRedo} disabled={redoStackRef.current.length === 0}
-              className="c-nav-btn canvas-tool-btn" title="Redo (Ctrl+Y)">
-              <Redo size={13} />
+              className="c-nav-btn canvas-tool-btn" title="Redo (Ctrl+Y)" aria-label="Redo paint stroke">
+              <Redo size={13} aria-hidden="true" />
             </button>
             <button onClick={clearPaintOverlay}
-              className="c-nav-btn canvas-tool-btn" title="Clear paint overlay">
-              <Trash2 size={13} />
+              className="c-nav-btn canvas-tool-btn" title="Clear paint overlay" aria-label="Clear paint overlay">
+              <Trash2 size={13} aria-hidden="true" />
             </button>
           </div>
         )}

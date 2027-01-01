@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Upload, X, Download, AlertCircle, Eye, EyeOff, Maximize2, Check, Sun, Moon, ChevronDown } from 'lucide-react';
 import { resizeImage, readImageFullRes, imageToDataUrl, downloadImage } from '../lib/imageUtils';
@@ -6,9 +6,16 @@ import { resizeImage, readImageFullRes, imageToDataUrl, downloadImage } from '..
 // ─── Reusable Image Lightbox ────────────────────────────────────
 export function ImageLightbox({ src, name, onClose }) {
   const [showPrompt, setShowPrompt] = useState(false);
+  useEffect(() => {
+    if (!src) return;
+    const handler = (e) => { if (e.key === 'Escape') onClose?.(); };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [src, onClose]);
   if (!src) return null;
   return createPortal(
     <div className="fixed inset-0 z-[999] flex items-center justify-center animate-fade-in" onClick={onClose}
+      role="dialog" aria-modal="true" aria-label="Image preview"
       style={{ background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(12px)' }}
     >
       <div className="relative max-w-[90vw] max-h-[90vh] animate-scale-in" onClick={e => e.stopPropagation()}>

@@ -37,6 +37,7 @@ export default function ProjectBrowser({
   const [renameValue, setRenameValue] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const fileInputRef = useRef(null);
+  const dialogRef = useRef(null);
   const renameCancelledRef = useRef(false);
 
   // Reset transient UI state when the dialog flips open (adjust-during-render,
@@ -63,6 +64,17 @@ export default function ProjectBrowser({
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose, renamingId]);
+
+  // Move focus into the dialog on open (so screen readers announce the dialog
+  // title) and hand it back to whatever opened the dialog when it closes.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement;
+    dialogRef.current?.focus();
+    return () => {
+      if (opener && typeof opener.focus === 'function') opener.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -121,6 +133,8 @@ export default function ProjectBrowser({
 
       {/* Modal */}
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-browser-title"

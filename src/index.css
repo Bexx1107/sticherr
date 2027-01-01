@@ -470,6 +470,22 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   opacity: 0.5;
   box-shadow: none;
 }
+/* Layer name button: a real <button> so rows are keyboard reachable, drawn flat
+   so the ceramic pad behind it still reads as the tile surface. */
+.layer-tile-select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  padding: 2px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.layer-tile-select:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 1px;
+}
 .ceramic-well.layer-panel {
   margin: 0 10px 10px;
   padding: 10px 12px;
@@ -1070,6 +1086,12 @@ input[type="color"]::-webkit-color-swatch {
   border: 1px solid var(--divider);
   border-radius: 22px;
   box-shadow: var(--raise);
+}
+/* The dialog container is focused programmatically so screen readers announce
+   its title; the ring belongs on the controls inside it, not the shell. */
+.project-browser-modal:focus,
+.project-browser-modal:focus-visible {
+  outline: none;
 }
 /* Project tiles (pack ceramic pad, thumb sits in a milled well) */
 .ceramic-pad.project-tile {
