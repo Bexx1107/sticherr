@@ -1460,6 +1460,7 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
           isLoading={project.isLoadingList}
           onLoad={(id) => project.loadProjectById(id)}
           onDelete={(id) => project.removeProject(id)}
+          onRename={(id, name) => project.renameProjectById(id, name)}
           onExport={(id) => project.exportProject(id)}
           onImport={(file) => project.importProjectFile(file)}
           onRefresh={project.refreshProjects}

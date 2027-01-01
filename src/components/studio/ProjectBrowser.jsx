@@ -27,6 +27,7 @@ export default function ProjectBrowser({
   isLoading,
   onLoad,
   onDelete,
+  onRename,
   onExport,
   onImport,
   onRefresh,
@@ -36,6 +37,7 @@ export default function ProjectBrowser({
   const [renameValue, setRenameValue] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const fileInputRef = useRef(null);
+  const renameCancelledRef = useRef(false);
 
   // Reset transient UI state when the dialog flips open (adjust-during-render,
   // so we avoid a cascading setState inside an effect).
@@ -56,11 +58,11 @@ export default function ProjectBrowser({
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !renamingId) onClose();
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, renamingId]);
 
   if (!isOpen) return null;
 
@@ -88,6 +90,25 @@ export default function ProjectBrowser({
     }
     await onDelete?.(id);
     setConfirmDeleteId(null);
+  };
+
+  // Commit the inline rename: blank input or an unchanged name is a no-op, and
+  // the write is awaited so a failure leaves the stored name alone.
+  const commitRename = async (project) => {
+    const next = renameValue.trim();
+    setRenamingId(null);
+    if (!next || next === (project.name || '')) return;
+    try {
+      await onRename?.(project.id, next);
+    } catch (err) {
+      console.error('Rename failed:', err);
+    }
+  };
+
+  const startRename = (project) => {
+    renameCancelledRef.current = false;
+    setRenamingId(project.id);
+    setRenameValue(project.name || '');
   };
 
   const modal = (
@@ -210,12 +231,22 @@ export default function ProjectBrowser({
                           value={renameValue}
                           onChange={e => setRenameValue(e.target.value)}
                           onClick={e => e.stopPropagation()}
-                          onKeyDown={e => { if (e.key === 'Enter') setRenamingId(null); if (e.key === 'Escape') setRenamingId(null); }}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitRename(project); }
+                            if (e.key === 'Escape') {
+                              e.stopPropagation();
+                              renameCancelledRef.current = true;
+                              setRenamingId(null);
+                            }
+                          }}
+                          onBlur={() => {
+                            if (!renameCancelledRef.current && renamingId === project.id) commitRename(project);
+                          }}
                           autoFocus
-                          aria-label="Project name"
+                          aria-label={`Rename ${project.name || 'Untitled'}`}
                           className="c-input project-tile-rename flex-1"
                         />
-                        <button type="button" onClick={(e) => { e.stopPropagation(); setRenamingId(null); }} aria-label="Save project name" className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
+                        <button type="button" onClick={(e) => { e.stopPropagation(); commitRename(project); }} aria-label="Save project name" className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn">
                           <Check size={12} aria-hidden="true" />
                         </button>
                       </div>
@@ -236,7 +267,7 @@ export default function ProjectBrowser({
                   >
                     <button
                       type="button"
-                      onClick={(e) => { e.stopPropagation(); setRenamingId(project.id); setRenameValue(project.name || ''); }}
+                      onClick={(e) => { e.stopPropagation(); startRename(project); }}
                       className="c-btn c-btn--ceramic c-btn--sm ceramic-icon-btn project-tile-action"
                       title="Rename"
                       aria-label={`Rename ${project.name || 'Untitled'}`}

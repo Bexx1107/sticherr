@@ -183,6 +183,29 @@ export function useStitcherProject({ getProjectData, onProjectLoaded }) {
     setIsDirty(true);
   }, []);
 
+  // ── Rename a stored project by id ──
+  // Writes straight through to storage so a rename made in the project browser
+  // survives a refresh instead of only living in component state.
+  const renameProjectById = useCallback(async (id, name) => {
+    const trimmed = (name || '').trim();
+    if (!id || !trimmed) return null;
+
+    try {
+      const result = await apiUpdateProject(id, { name: trimmed });
+      setProjects(prev => prev.map(p => (p.id === id ? { ...p, name: trimmed } : p)));
+      // Keep the editor's project bar in sync when renaming the open project.
+      if (projectIdRef.current === id) {
+        setProjectName(trimmed);
+        setIsDirty(false);
+        setLastSaved(Date.now());
+      }
+      return result;
+    } catch (e) {
+      console.error('[project] Rename failed:', e);
+      throw e;
+    }
+  }, []);
+
   // ── Export project ──
   const exportProject = useCallback(async (id) => {
     const targetId = id && typeof id === 'string' ? id : projectIdRef.current;
@@ -296,6 +319,7 @@ export function useStitcherProject({ getProjectData, onProjectLoaded }) {
     loadProjectById,
     removeProject,
     renameProject,
+    renameProjectById,
     exportProject,
     importProjectFile,
     refreshProjects,
