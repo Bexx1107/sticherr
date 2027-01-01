@@ -157,6 +157,93 @@ test('studio cards, tiles and controls are built from pack components', () => {
   assert.ok(!advanced.includes('peer-checked:bg-mint'), 'AdvancedSettings.jsx still has the legacy hand-rolled toggle');
 });
 
+test(':focus-visible rings in index.css republish the pack ring vocabulary', () => {
+  const css = read('src/index.css');
+  const packCss = read('ui/matte-ceramic/styles.css');
+  const LEGACY_MINT = /rgba\(\s*16\s*,\s*185\s*,\s*129/;
+
+  // The pack draws keyboard focus as a 2px `var(--fg)` outline, 2px off.
+  const packRing = ruleBody(packCss, 'button:focus-visible');
+  assert.match(packRing, /outline:\s*2px solid var\(--fg\)/);
+  assert.match(packRing, /outline-offset:\s*2px/);
+
+  // index.css mirrors that ring through tokens instead of repeating `var(--fg)`.
+  const ringTokens = customProps(ruleBody(css, ':root'));
+  assert.equal(ringTokens['--focus-ring-color'], 'var(--fg)', 'focus ring must be inked with the pack --fg');
+  assert.match(
+    ringTokens['--focus-ring-well'] || '',
+    /^var\(--recess\),\s*0 0 0 2px var\(--fg\)$/,
+    'well ring must keep the recess bevel and gain a 2px --fg halo',
+  );
+
+  const ring = ruleBody(css, '*:focus-visible');
+  assert.match(ring, /outline:\s*2px solid var\(--focus-ring-color\)/);
+  assert.match(ring, /outline-offset:\s*2px/, 'ring offset must match the pack');
+  // A focus ring must never reshape the focused element.
+  assert.doesNotMatch(ring, /border-radius/);
+  assert.doesNotMatch(ring, LEGACY_MINT);
+
+  // The bare `*:focus { outline: none }` reset is only safe next to a visible ring.
+  assert.match(ruleBody(css, '*:focus'), /outline:\s*none/);
+
+  // Milled wells trade the outline for a recess ring so the bevel survives.
+  const fields = ruleBody(css, 'textarea:focus-visible, input:focus-visible, select:focus-visible');
+  assert.match(fields, /outline:\s*none/);
+  assert.match(fields, /box-shadow:\s*var\(--focus-ring-well\)/);
+  const inputField = ruleBody(css, '.input-field:focus');
+  assert.match(inputField, /box-shadow:\s*var\(--focus-ring-well\)/);
+  assert.doesNotMatch(inputField, LEGACY_MINT);
+
+  // Overlay buttons sit flush on a tile, so their ring is drawn inside it.
+  const tileOpen = ruleBody(css, '.project-tile-open:focus-visible');
+  assert.match(tileOpen, /outline:\s*2px solid var\(--focus-ring-color\)/);
+  assert.match(tileOpen, /outline-offset:\s*-2px/);
+
+  // Light theme inherits the ring; no per-theme neon redefinition.
+  const light = css.slice(css.indexOf('[data-theme="light"] {'));
+  assert.ok(light.length > 0, 'light theme block missing');
+  assert.doesNotMatch(light, /--focus-ring-(color|well)\s*:/, 'light theme must not fork the ring tokens');
+  assert.doesNotMatch(light, LEGACY_MINT);
+});
+
+test('spinner and loading classes follow the ceramic loading contract', () => {
+  const css = read('src/index.css');
+
+  const spinner = ruleBody(css, '.spinner');
+  assert.match(spinner, /display:\s*inline-block/);
+  assert.match(spinner, /width:\s*16px;\s*height:\s*16px/, 'spinner keeps a fixed 16px box');
+  assert.match(spinner, /border:\s*2px solid var\(--divider\)/, 'clay ring drawn in the divider ink');
+  assert.match(spinner, /border-top-color:\s*var\(--fg\)/, 'the moving arc must be inked with --fg');
+  assert.match(spinner, /border-radius:\s*50%/);
+  assert.match(spinner, /animation:\s*spin\s+0\.65s linear infinite/);
+  assert.doesNotMatch(spinner, /#ffeb28/i, 'spinner must not glow neon');
+  assert.match(css, /@keyframes spin\s*\{\s*to\s*\{\s*transform:\s*rotate\(360deg\);\s*\}\s*\}/);
+
+  // Skeletons are milled wells with a ceramic sheen, never Tailwind pulses.
+  for (const selector of ['.skeleton-line', '.skeleton-image']) {
+    const body = ruleBody(css, selector);
+    assert.match(body, /background:\s*var\(--well\)/, `${selector} should sit in a milled well`);
+    assert.match(body, /box-shadow:\s*var\(--recess\)/, `${selector} should carry the recess bevel`);
+    assert.doesNotMatch(body, /animation/, `${selector} sweeps with its sheen child, not itself`);
+  }
+  const lineSheen = ruleBody(css, '.skeleton-line::after');
+  assert.match(lineSheen, /var\(--shimmer-sheen\)/);
+  assert.match(lineSheen, /animation:\s*skeleton-shimmer 1\.5s infinite/);
+  const shimmer = ruleBody(css, '.skeleton-shimmer');
+  assert.match(shimmer, /var\(--shimmer-sheen\)/);
+  assert.match(shimmer, /animation:\s*skeleton-shimmer 1\.5s infinite/);
+  assert.match(css, /@keyframes skeleton-shimmer\s*\{/, 'shimmer keyframe missing');
+
+  // Busy surfaces are named through aria-busy, not a colour class.
+  assert.match(css, /\.ceramic-well\.ceramic-dropzone\[aria-busy="true"\]\s*\{\s*cursor:\s*progress/);
+  assert.match(css, /\.c-btn\[aria-busy="true"\][\s\S]{0,120}cursor:\s*progress/);
+
+  // Reduced motion keeps the cue and drops the loop.
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.spinner\s*\{\s*animation-duration:/);
+  assert.match(reduced, /\.skeleton-line::after,\s*\.skeleton-shimmer\s*\{\s*animation:\s*none/);
+});
+
 test('bridge helpers outrank the unlayered pack stylesheet', () => {
   const css = read('src/index.css');
 
