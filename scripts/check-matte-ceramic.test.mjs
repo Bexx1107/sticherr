@@ -244,6 +244,28 @@ test('spinner and loading classes follow the ceramic loading contract', () => {
   assert.match(reduced, /\.skeleton-line::after,\s*\.skeleton-shimmer\s*\{\s*animation:\s*none/);
 });
 
+test('in-flight icon rotation uses the shared spin helper, not Tailwind animate-spin', () => {
+  const css = read('src/index.css');
+  const studio = read('src/components/studio/StitcherSubTab.jsx');
+
+  const spinIcon = ruleBody(css, '.spin-icon');
+  assert.match(spinIcon, /color:\s*var\(--fg-secondary\)/, 'rotating icons are inked with muted ceramic fg');
+  assert.match(spinIcon, /animation:\s*spin\s+0\.9s linear infinite/, 'must reuse the clay spin keyframe');
+  assert.match(spinIcon, /flex-shrink:\s*0/, 'a spinning icon never squashes in a packed toolbar');
+  assert.doesNotMatch(spinIcon, /#ffeb28|rgba\(\s*16\s*,\s*185\s*,\s*129/, 'no neon ink');
+
+  // Reduced motion slows the icon like it slows the ring.
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.spin-icon\s*\{\s*animation-duration:\s*2\.4s/);
+
+  // The studio surfaces use the helper and publish the busy state it belongs to.
+  assert.doesNotMatch(studio, /animate-spin/, 'studio should not fall back to Tailwind animate-spin');
+  assert.ok(studio.includes('className="spin-icon"'), 'saving indicator should use .spin-icon');
+  assert.ok(studio.includes("isRegen ? 'spin-icon' : ''"), 'regenerate icon should spin through .spin-icon');
+  assert.match(studio, /disabled=\{project\.isSaving\}\s*\n\s*aria-busy=\{project\.isSaving\}/);
+  assert.match(studio, /disabled=\{isRegen\}\s*\n\s*aria-busy=\{isRegen\}/);
+});
+
 test('bridge helpers outrank the unlayered pack stylesheet', () => {
   const css = read('src/index.css');
 
