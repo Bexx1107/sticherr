@@ -84,7 +84,7 @@ npx https://12index.mashina.si/cli.tgz add matte-ceramic
 - `ui/matte-ceramic/` — untouched pack source (`styles.css`, `index.html`, `app.js`, `USAGE.md`). Treat it as the source of truth; do not edit it by hand.
 - `src/styles/matte-ceramic-tokens.css` — the bridge. The pack scopes its variables to `.pane--light` / `.pane--dark` demo panes, so the bridge republishes the exact same values globally for `:root` (dark) and `[data-theme="light"]`, and maps the Tailwind `surface` / `slate` scales onto the ceramic palette.
 - `src/main.jsx` — import order matters: `index.css` → pack `styles.css` → token bridge → `App.jsx`.
-- `npm test` asserts the pack files exist, that the bridge tokens still match the pack verbatim, and that the app shell and studio surfaces actually use the `c-*` classes.
+- `npm test` asserts the pack files exist, that the bridge tokens still match the pack verbatim, that the app shell and studio surfaces actually use the `c-*` classes, and that the `:focus-visible` ring tokens and the spinner / skeleton loading classes still speak the pack vocabulary.
 
 #### Migration status
 
@@ -116,6 +116,17 @@ bottom action bar and toast add `env(safe-area-inset-bottom)`.
 
 The audit that drove this (measured at 360px and 1440px, with the findings it
 fixed) is in [`docs/RESPONSIVE-SPACING.md`](docs/RESPONSIVE-SPACING.md).
+
+#### Focus rings & loading feedback
+
+Keyboard focus is the pack's ring, routed through two tokens in `:root`:
+`--focus-ring-color: var(--fg)` for outlines (`*:focus-visible`, 2px offset) and
+`--focus-ring-well` for milled wells, which keep their recess bevel and gain a
+2px `--fg` halo. Loading uses `.spinner` (a 16px clay ring in `--divider` with a
+`--fg` arc), `.spin-icon` for rotating lucide icons, milled-well skeletons and
+the `aria-busy="true"` → `cursor: progress` contract; reduced motion slows the
+spinners instead of dropping the cue. The full contract, plus what was
+deliberately left alone, is in [`docs/FOCUS-AND-LOADING.md`](docs/FOCUS-AND-LOADING.md).
 
 Because the pack stylesheet is loaded **after** `index.css`, its unlayered `.c-*` rules outrank single-class helpers. Every local helper that must win is therefore doubled (`.c-btn.ceramic-icon-btn`, `.c-header-bar.project-bar`, `.ceramic-pad.layer-tile`, `.ceramic-pad.project-tile`); `npm test` guards those selectors.
 
@@ -187,7 +198,8 @@ sticherr/
 │           └── ProjectBrowser.jsx    # Project list, search, load/delete modal
 │
 ├── docs/
-│   └── RESPONSIVE-SPACING.md         # Audit: spacing across the mobile/desktop breakpoints
+│   ├── RESPONSIVE-SPACING.md         # Audit: spacing across the mobile/desktop breakpoints
+│   └── FOCUS-AND-LOADING.md          # Contract: focus-ring tokens and loading classes
 │
 └── public/
     ├── favicon.svg
@@ -205,7 +217,7 @@ and `scripts/` holds the `node:test` checks run by `npm test`.
 |--------|---------|-------------|
 | **Dev** | `npm run dev` | Start Vite dev server with HMR on port 3002 |
 | **Build** | `npm run build` | Production build to `dist/` |
-| **Test** | `npm test` | Design pack, token bridge, UI-state and responsive-spacing checks |
+| **Test** | `npm test` | Design pack, token bridge, focus-ring / loading contract, UI-state and responsive-spacing checks |
 | **Server** | `npm run server` | Start Express production server |
 | **Lint** | `npm run lint` | Run ESLint |
 
