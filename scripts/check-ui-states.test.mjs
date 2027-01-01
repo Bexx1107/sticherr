@@ -14,6 +14,7 @@ const SHARED = read('src/components/Shared.jsx');
 const BROWSER = read('src/components/studio/ProjectBrowser.jsx');
 const STITCHER = read('src/components/studio/StitcherSubTab.jsx');
 const MENTION = read('src/components/studio/MentionTextarea.jsx');
+const APP = read('src/App.jsx');
 
 /** Extract the body of the first rule whose selector matches `selector`. */
 function ruleBody(css, selector) {
@@ -161,4 +162,83 @@ test('canvas loading and prompt input expose status and names', () => {
   // Busy surfaces show a progress cursor.
   assert.match(INDEX_CSS, /\.ceramic-well\.ceramic-dropzone\[aria-busy="true"\]\s*\{\s*cursor:\s*progress/);
   assert.match(INDEX_CSS, /\.c-btn\[aria-busy="true"\]/);
+});
+
+test('layer rows are keyboard reachable and their controls are named', () => {
+  const layers = STITCHER.slice(STITCHER.indexOf('Layers in reverse order'));
+
+  // The row name is a real button sharing one select path with the pointer handler.
+  assert.match(STITCHER, /const selectLayer = useCallback\(\(id\) => \{/);
+  assert.match(layers, /className="layer-tile-select flex-1 min-w-0 text-left"/);
+  assert.match(layers, /onClick=\{\(e\) => \{ e\.stopPropagation\(\); selectLayer\(layer\.id\); \}\}/);
+  assert.match(layers, /aria-pressed=\{isSelected\}/);
+  assert.match(layers, /aria-expanded=\{isExpanded\}/);
+  assert.match(layers, /aria-controls=\{`layer-panel-\$\{layer\.id\}`\}/);
+  assert.match(layers, /id=\{`layer-panel-\$\{layer\.id\}`\}/);
+
+  // Row actions and sliders carry their name on the control, not just a title tooltip.
+  for (const label of [
+    /aria-label=\{`\$\{layer\.visible \? 'Hide' : 'Show'\} layer \$\{actualIdx \+ 1\}`\}/,
+    /aria-label=\{`Move layer \$\{actualIdx \+ 1\} up`\}/,
+    /aria-label=\{`Move layer \$\{actualIdx \+ 1\} down`\}/,
+    /aria-label=\{`Regenerate layer \$\{actualIdx \+ 1\}`\}/,
+    /aria-label=\{`Delete layer \$\{actualIdx \+ 1\}`\}/,
+    /aria-label=\{`Feather radius for layer \$\{actualIdx \+ 1\}`\}/,
+    /aria-label=\{`Opacity for layer \$\{actualIdx \+ 1\}`\}/,
+  ]) {
+    assert.match(layers, label);
+  }
+
+  // The name button is drawn flat on the pad and rings inside the row.
+  const selectRule = ruleBody(INDEX_CSS, '.layer-tile-select');
+  assert.match(selectRule, /background:\s*transparent/);
+  assert.match(selectRule, /border:\s*0/);
+  assert.match(ruleBody(INDEX_CSS, '.layer-tile-select:focus-visible'), /var\(--focus-ring-color\)/);
+});
+
+test('icon-only studio chrome and the sidebar toggle carry accessible names', () => {
+  for (const label of [
+    'aria-label="Select tool"',
+    'aria-label="Transform tool"',
+    'aria-label="Paint tool"',
+    'aria-label="Zoom out"',
+    'aria-label="Zoom in"',
+    'aria-label="Fit to screen"',
+    'aria-label="Brush color"',
+    'aria-label="Brush size"',
+    'aria-label="Brush opacity"',
+    'aria-label="Brush hardness"',
+    'aria-label="Undo paint stroke"',
+    'aria-label="Redo paint stroke"',
+    'aria-label="Clear paint overlay"',
+    'aria-label="Browse projects"',
+    'aria-label="Project name"',
+    'aria-label="New project (reset all)"',
+  ]) {
+    assert.ok(STITCHER.includes(label), `studio control missing ${label}`);
+  }
+
+  assert.match(APP, /aria-label=\{isSidebarCollapsed \? "Expand sidebar" : "Collapse sidebar"\}/);
+  assert.match(APP, /aria-expanded=\{!isSidebarCollapsed\}/);
+  assert.match(APP, /aria-controls="sticherr-sidebar"/);
+  assert.match(APP, /id="sticherr-sidebar"/);
+});
+
+test('the project browser dialog takes focus and the lightbox escapes', () => {
+  // Focus moves into the dialog shell on open (so the title is announced) and
+  // goes back to the opener when the dialog closes.
+  assert.match(BROWSER, /const dialogRef = useRef\(null\);/);
+  assert.match(BROWSER, /const opener = document\.activeElement;/);
+  assert.match(BROWSER, /dialogRef\.current\?\.focus\(\);/);
+  assert.match(BROWSER, /if \(opener && typeof opener\.focus === 'function'\) opener\.focus\(\);/);
+  assert.match(BROWSER, /ref=\{dialogRef\}[\s\S]{0,80}?tabIndex=\{-1\}/);
+  // The shell is focused programmatically, so it does not paint its own ring.
+  assert.match(
+    INDEX_CSS,
+    /\.project-browser-modal:focus,\s*\.project-browser-modal:focus-visible\s*\{\s*outline:\s*none;/
+  );
+
+  // The lightbox is a labelled dialog that Escape dismisses.
+  assert.match(SHARED, /role="dialog" aria-modal="true" aria-label="Image preview"/);
+  assert.match(SHARED, /const handler = \(e\) => \{ if \(e\.key === 'Escape'\) onClose\?\.\(\); \};/);
 });
