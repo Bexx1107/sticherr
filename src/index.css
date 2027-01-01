@@ -262,6 +262,14 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Lucide icons that turn while a request is in flight. Same clay keyframe as
+   the ring, inked with the muted ceramic foreground instead of a neon accent. */
+.spin-icon {
+  color: var(--fg-secondary);
+  flex-shrink: 0;
+  animation: spin 0.9s linear infinite;
+}
+
 /* ── Animations ─────────────────────────────────── */
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(12px); }
@@ -788,6 +796,7 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
 /* Loading feedback: keep the cue, drop the loop for reduced-motion users. */
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2.4s; }
+  .spin-icon { animation-duration: 2.4s; }
   .skeleton-line::after,
   .skeleton-shimmer { animation: none; }
   .animate-slide-up,

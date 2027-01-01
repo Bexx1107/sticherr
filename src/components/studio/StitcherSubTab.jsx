@@ -1437,13 +1437,14 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
               <RotateCcw size={13} />
             </button>
             {project.isSaving ? (
-              <Loader2 size={14} className="animate-spin text-mint shrink-0" role="status" aria-label="Saving project" />
+              <Loader2 size={14} className="spin-icon" role="status" aria-label="Saving project" />
             ) : project.lastSaved ? (
               <span className="w-2 h-2 rounded-full bg-mint shrink-0" title={`Saved ${saveTimeAgo}`} aria-hidden="true" />
             ) : null}
             <button
               onClick={() => project.saveProject().catch(() => {})}
               disabled={project.isSaving}
+              aria-busy={project.isSaving}
               className="c-btn c-btn--primary c-btn--sm shrink-0"
               title="Save project (Ctrl+S)"
             >
@@ -1636,8 +1637,9 @@ export default function StitcherSubTab({ apiKey, theme, apiProvider = 'floyo', o
                             <ChevronDown size={14} />
                           </button>
                           <button onClick={() => handleRegen(layer.id)} disabled={isRegen}
+                            aria-busy={isRegen}
                             className="c-btn c-btn--ghost c-btn--sm ceramic-icon-btn shrink-0" title="Regenerate">
-                            <RefreshCw size={13} className={isRegen ? 'animate-spin' : ''} />
+                            <RefreshCw size={13} className={isRegen ? 'spin-icon' : ''} />
                           </button>
                           <button onClick={() => deleteLayer(layer.id)}
                             className="c-btn c-btn--danger c-btn--sm ceramic-icon-btn shrink-0" title="Delete">
