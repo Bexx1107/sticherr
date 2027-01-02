@@ -2,6 +2,9 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Users, Package, Badge } from 'lucide-react';
 
 const TYPE_ICONS = { character: Users, asset: Package, logo: Badge, reference: Package };
+// Static ids: the studio mounts a single prompt field, so the textarea's
+// aria-controls/aria-activedescendant can address this listbox directly.
+const MENTION_MENU_ID = 'mention-menu';
 // Tonal steps of the ceramic ink scale — these invert with the theme, so a
 // label never lands white-on-porcelain the way `text-white` did.
 const TYPE_COLORS = {
@@ -24,6 +27,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
   const [menuFilter, setMenuFilter] = useState('');
   const [menuIndex, setMenuIndex] = useState(0);
   const [mentionStart, setMentionStart] = useState(-1);
+  const [flipBelow, setFlipBelow] = useState(false);
   const textareaRef = useRef(null);
   const backdropRef = useRef(null);
   const menuRef = useRef(null);
@@ -32,6 +36,10 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
   const filtered = useMemo(() => entities.filter(e =>
     e.name.toLowerCase().includes(menuFilter.toLowerCase())
   ), [entities, menuFilter]);
+
+  // The menu is only on screen when it has something to show; the combobox
+  // ARIA state has to agree with that, not with the raw flag.
+  const menuOpen = showMenu && filtered.length > 0;
 
   // Build set of known entity names for highlighting
   const entityNames = useMemo(() =>
@@ -78,8 +86,17 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
     }
   }, []);
 
-  // Reset index when filter changes
-  useEffect(() => { setMenuIndex(0); }, [menuFilter]);
+  // Reset the highlighted option whenever a keystroke narrows the list. Doing
+  // it where the filter is written keeps this in the event handler instead of
+  // an effect that would trigger a second render pass.
+  // Measure once the menu is on screen instead of reading a ref during render,
+  // and flip it below the field when there is not enough room above.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const el = textareaRef.current;
+    if (!el) return;
+    setFlipBelow(el.getBoundingClientRect().top < 250);
+  }, [menuOpen]);
 
   // Close menu on outside click
   useEffect(() => {
@@ -117,7 +134,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
       onSubmit?.();
       return;
     }
-    if (!showMenu || !filtered.length) return;
+    if (!menuOpen) return;
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -132,7 +149,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
       e.preventDefault();
       setShowMenu(false);
     }
-  }, [showMenu, filtered, menuIndex, insertMention, onSubmit]);
+  }, [menuOpen, filtered, menuIndex, insertMention, onSubmit]);
 
   const handleChange = useCallback((e) => {
     const newValue = e.target.value;
@@ -151,6 +168,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
       if (!hasNewline && entities.length > 0) {
         setMentionStart(lastAt);
         setMenuFilter(textAfterAt);
+        setMenuIndex(0);
         setShowMenu(true);
         return;
       }
@@ -172,7 +190,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
         }}
         dangerouslySetInnerHTML={{ __html: highlightedHtml }}
       />
-      {/* Transparent textarea on top */}
+      {/* Transparent textarea on top — a combobox that owns the listbox below */}
       <textarea
         ref={textareaRef}
         value={value}
@@ -181,6 +199,11 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
         onScroll={syncScroll}
         rows={rows}
         placeholder={placeholder}
+        role="combobox"
+        aria-expanded={menuOpen}
+        aria-controls={MENTION_MENU_ID}
+        aria-autocomplete="list"
+        aria-activedescendant={menuOpen ? `${MENTION_MENU_ID}-option-${menuIndex}` : undefined}
         aria-label={ariaLabel || placeholder || 'Text input'}
         className={`input-field font-mono ${className}`}
         style={{
@@ -191,52 +214,65 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
         }}
       />
 
-      {/* @mention dropdown */}
-      {showMenu && filtered.length > 0 && (() => {
-        const rect = textareaRef.current?.getBoundingClientRect();
-        const flipBelow = rect && rect.top < 250;
-        return (
+      {/* @mention dropdown — pack .c-menu pad, milled option well */}
+      {menuOpen && (
         <div
           ref={menuRef}
-          className="absolute z-50 left-0 right-0 bg-surface-800 border border-white/[0.14] rounded-lg shadow-2xl overflow-hidden animate-fade-in backdrop-blur-xl"
+          id={MENTION_MENU_ID}
+          role="listbox"
+          aria-label="Mention suggestions"
+          className="c-menu mention-menu"
           style={flipBelow ? { top: '100%', marginTop: '4px' } : { bottom: '100%', marginBottom: '4px' }}
         >
-          <div className="px-3 py-2 border-b border-white/[0.12]">
-            <span className="text-[11px] text-surface-500 font-bold uppercase tracking-wider">
+          <div className="mention-menu-head">
+            <span className="c-badge">
               @ Mention — {filtered.length} match{filtered.length !== 1 ? 'es' : ''}
             </span>
           </div>
-          <div className="max-h-48 overflow-y-auto">
+          <div className="mention-menu-list">
             {filtered.map((entity, i) => {
               const Icon = TYPE_ICONS[entity.type] || Package;
-              const color = TYPE_COLORS[entity.type] || 'text-surface-300';
+              const color = TYPE_COLORS[entity.type] || 'text-surface-400';
               return (
                 <button
                   key={`${entity.type}-${entity.name}-${i}`}
+                  id={`${MENTION_MENU_ID}-option-${i}`}
+                  type="button"
+                  role="option"
+                  aria-selected={i === menuIndex}
+                  tabIndex={-1}
+                  // Keep DOM focus in the textarea: the menu is driven from its
+                  // key handler, so a click must not steal focus or blur it.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setMenuIndex(i)}
                   onClick={() => insertMention(entity)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                    i === menuIndex ? 'bg-accent/10 text-white' : 'text-surface-300 hover:bg-surface-700/30'
-                  }`}
+                  className="c-dropdown-opt mention-option"
                 >
                   {entity.thumbnail && (
-                    <img src={entity.thumbnail} alt="" className="w-8 h-8 rounded-lg object-cover border border-white/[0.12] shrink-0" />
+                    <img src={entity.thumbnail} alt="" className="ceramic-well w-8 h-8 rounded-lg object-cover shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold truncate">{entity.name}</div>
+                    <div className="text-sm font-semibold truncate">{entity.name}</div>
                     <div className={`text-[11px] font-semibold uppercase tracking-wider ${color}`}>
                       {entity.type}
                     </div>
                   </div>
-                  <Icon size={14} className={`shrink-0 ${color}`} />
+                  <Icon size={14} className={`shrink-0 ${color}`} aria-hidden="true" />
                 </button>
               );
             })}
           </div>
-          <div className="px-3 py-1.5 border-t border-white/[0.12] bg-surface-900/30">
-            <span className="text-[11px] text-surface-500">↑↓ navigate · Enter select · Esc close</span>
+          <div className="mention-menu-foot">
+            <span className="kbd-cap">↑</span>
+            <span className="kbd-cap">↓</span>
+            <span>navigate</span>
+            <span className="kbd-cap">Enter</span>
+            <span>select</span>
+            <span className="kbd-cap">Esc</span>
+            <span>close</span>
           </div>
         </div>
-      );})()}
+      )}
     </div>
   );
 }

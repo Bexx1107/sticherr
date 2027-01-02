@@ -479,6 +479,45 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   color: var(--inv-fg);
 }
 
+/* ── @mention menu (pack .c-menu + .c-dropdown-opt) ──
+   The raised pad, the option rows and the milled `[aria-selected='true']`
+   highlight all come from the pack; these doubled selectors add only what it
+   does not own — placement, the scroll area and the keyboard footer. */
+.c-menu.mention-menu {
+  position: absolute;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  animation: fade-in 140ms ease-out both;
+}
+.mention-menu-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--divider);
+}
+.mention-menu-list {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.c-dropdown-opt.mention-option {
+  gap: 12px;
+}
+.mention-menu-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--divider);
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+.mention-menu-foot .kbd-cap { margin-left: 2px; }
+
 /* Flat icon buttons for row actions */
 .c-btn.ceramic-icon-btn {
   width: 30px;
@@ -848,7 +887,8 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   .skeleton-shimmer { animation: none; }
   .animate-slide-up,
   .animate-fade-in,
-  .animate-scale-in { animation: none; }
+  .animate-scale-in,
+  .mention-menu { animation: none; }
 }
 
 /* ── Advanced Settings Slider ──────────────────── */
