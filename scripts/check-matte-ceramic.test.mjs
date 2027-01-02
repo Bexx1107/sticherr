@@ -244,6 +244,72 @@ test('spinner and loading classes follow the ceramic loading contract', () => {
   assert.match(reduced, /\.skeleton-line::after,\s*\.skeleton-shimmer\s*\{\s*animation:\s*none/);
 });
 
+test('prefers-reduced-motion snaps ceramic transitions and keeps the loading cue', () => {
+  // Comments are stripped so selector extraction only sees real rule text.
+  const css = read('src/index.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const MEDIA = '@media (prefers-reduced-motion: reduce)';
+
+  const start = css.indexOf(MEDIA);
+  assert.ok(start > 0, 'reduced-motion block missing');
+
+  // The fallback must be the last rule in the sheet so it wins the cascade
+  // against every equally specific transition declared above it.
+  const reduced = ruleBody(css, MEDIA);
+  const end = css.indexOf(reduced, start) + reduced.length + 1;
+  assert.equal(css.slice(end).trim(), '', 'reduced-motion fallback must close the stylesheet');
+  assert.match(reduced, /transition:\s*none/, 'ceramic transitions must snap, not ease');
+  assert.doesNotMatch(reduced, /!important/, 'the fallback should win by order, not by force');
+
+  // Loading keeps the cue and drops the loop: the ring and the in-flight icon
+  // slow to a crawl, while skeletons and entrance sweeps lose their motion.
+  assert.match(reduced, /\.spinner \{ animation-duration: 2\.4s; \}/, 'the clay ring must slow, not vanish');
+  assert.match(reduced, /\.spin-icon \{ animation-duration: 2\.4s; \}/);
+  assert.match(reduced, /\.skeleton-line::after,\s*\.skeleton-shimmer \{ animation: none; \}/);
+  for (const cls of ['.animate-slide-up', '.animate-fade-in', '.animate-scale-in', '.mention-menu']) {
+    assert.ok(reduced.includes(cls), `entrance animation still runs under reduced motion: ${cls}`);
+  }
+
+  const RULE = /([^{}]+)\{([^{}]*)\}/g;
+  const selectorsWith = (source, pattern) => {
+    const out = new Set();
+    const re = new RegExp(RULE.source, 'g');
+    let m;
+    while ((m = re.exec(source))) {
+      if (!pattern.test(m[2])) continue;
+      for (const part of m[1].split(',')) {
+        const sel = part.trim().replace(/\s+/g, ' ');
+        if (sel && !sel.startsWith('@')) out.add(sel);
+      }
+    }
+    return out;
+  };
+
+  // Every selector that declares a transition above the fallback must reappear
+  // inside it with `transition: none` — no ceramic surface keeps easing.
+  const animated = selectorsWith(css.slice(0, start), /\btransition\s*:/);
+  assert.ok(animated.size >= 20, `ceramic transitions should still exist; found ${animated.size}`);
+  const snapped = selectorsWith(reduced, /transition\s*:\s*none/);
+  for (const sel of animated) {
+    assert.ok(snapped.has(sel), `transition still animates under reduced motion: ${sel}`);
+  }
+
+  // The pack ships its own unlayered transitions and loads after index.css, so
+  // each primitive the app renders is doubled to outrank it.
+  const packCss = read('ui/matte-ceramic/styles.css');
+  const appSrc = [
+    'src/App.jsx',
+    'src/components/Shared.jsx',
+    'src/components/studio/StitcherSubTab.jsx',
+    'src/components/studio/ProjectBrowser.jsx',
+    'src/components/studio/AdvancedSettings.jsx',
+  ].map(read).join('\n');
+  for (const name of ['c-btn', 'c-orb', 'c-nav-btn', 'c-input', 'c-switch', 'c-switch-knob', 'acc-chev']) {
+    assert.match(ruleBody(packCss, `.${name}`), /transition\s*:/, `pack .${name} is expected to animate`);
+    assert.ok(appSrc.includes(name), `app no longer renders .${name}`);
+    assert.ok(snapped.has(`.${name}.${name}`), `pack transition survives reduced motion: .${name}`);
+  }
+});
+
 test('in-flight icon rotation uses the shared spin helper, not Tailwind animate-spin', () => {
   const css = read('src/index.css');
   const studio = read('src/components/studio/StitcherSubTab.jsx');
