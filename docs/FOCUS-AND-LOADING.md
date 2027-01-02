@@ -68,6 +68,20 @@ tinting the chrome.
 `animation-duration: 2.4s`, while `.skeleton-line::after`, `.skeleton-shimmer`
 and the three entrance animations are set to `animation: none`.
 
+**The same block snaps every ceramic transition.** Pads still lift, press and
+take their hover fill, switches still flip and tiles still select — they just
+arrive instantly instead of easing. Two details make that stick:
+
+- The block closes `src/index.css`, so at equal specificity it wins the cascade
+  over every `transition:` and `animation:` declared above it. Nothing in it
+  uses `!important`; if the block is moved back up the sheet, transitions
+  declared below it start animating again.
+- The pack sheet is unlayered and loads after `index.css`, so the primitives
+  the app actually renders are doubled inside the block — `.c-btn.c-btn`,
+  `.c-orb.c-orb`, `.c-nav-btn.c-nav-btn`, `.c-input.c-input`,
+  `.c-switch.c-switch`, `.c-switch-knob.c-switch-knob`, `.acc-chev.acc-chev` —
+  to outrank the pack's own transitions.
+
 ## 3. What the tests guard
 
 `scripts/check-matte-ceramic.test.mjs`:
@@ -78,6 +92,11 @@ and the three entrance animations are set to `animation: none`.
 - `spinner and loading classes follow the ceramic loading contract` — the
   spinner box/border/keyframe, the milled-well skeletons and their sheen, the
   `aria-busy` cursor rules and the reduced-motion block.
+- `prefers-reduced-motion snaps ceramic transitions and keeps the loading cue`
+  — the fallback closes the sheet and wins without `!important`, every selector
+  declaring a `transition:` above it reappears with `transition: none`, the
+  seven doubled pack primitives are still rendered by the app, and loading
+  keeps its slowed clay ring while the sheen and entrance sweeps are dropped.
 - `in-flight icon rotation uses the shared spin helper, not Tailwind animate-spin`
   — `.spin-icon`'s ink, keyframe, `flex-shrink` and reduced-motion slowdown,
   plus the studio's `aria-busy` wiring.
