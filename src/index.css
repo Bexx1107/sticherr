@@ -879,18 +879,6 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   animation: skeleton-shimmer 1.5s infinite;
 }
 
-/* Loading feedback: keep the cue, drop the loop for reduced-motion users. */
-@media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 2.4s; }
-  .spin-icon { animation-duration: 2.4s; }
-  .skeleton-line::after,
-  .skeleton-shimmer { animation: none; }
-  .animate-slide-up,
-  .animate-fade-in,
-  .animate-scale-in,
-  .mention-menu { animation: none; }
-}
-
 /* ── Advanced Settings Slider ──────────────────── */
 .advanced-slider {
   -webkit-appearance: none;
@@ -1420,3 +1408,62 @@ input[type="color"]::-webkit-color-swatch {
   }
 }
 
+/* ── Reduced Motion Fallbacks ─────────────────────
+   The ceramic pack leans on motion: pads lift under the cursor, press into a
+   bevel on click, switches slide their knob, tiles ease their background.
+   Motion-sensitive users get every one of those end states instantly instead
+   of eased — the state still changes, it just stops travelling.
+
+   Loading keeps its cue and drops the loop: the clay ring and the in-flight
+   icon slow to a crawl rather than spinning, and the sheen/entrance sweeps
+   are removed outright (the skeleton still reads as a milled well).
+
+   This block sits at the very end of the sheet so that, at equal specificity,
+   it wins the cascade against every `transition:` and `animation:` declared
+   above it. The pack stylesheet loads after index.css, so its own primitives
+   are doubled (`.c-btn.c-btn`) to outrank the unlayered rules it ships. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+  .spin-icon { animation-duration: 2.4s; }
+  .skeleton-line::after,
+  .skeleton-shimmer { animation: none; }
+  .animate-slide-up,
+  .animate-fade-in,
+  .animate-scale-in,
+  .mention-menu { animation: none; }
+
+  /* Ceramic chrome authored in this sheet: hover fade, press bevel, knob
+     travel, image zoom and slider thumb all snap to their end state. */
+  ::-webkit-scrollbar-thumb,
+  .btn-accent,
+  .btn-violet,
+  .btn-mint,
+  .btn-cyan,
+  .btn-ghost,
+  .btn-danger,
+  .input-field,
+  .tab-btn,
+  .studio-sidebar-btn,
+  .control-card,
+  .collapsible-section,
+  .collapsible-header,
+  .toggle-switch,
+  .toggle-switch::after,
+  .image-card,
+  .image-card img,
+  .advanced-slider,
+  .advanced-slider::-webkit-slider-thumb,
+  .ceramic-well.ceramic-dropzone,
+  .ceramic-pad.layer-tile,
+  .ceramic-pad.project-tile { transition: none; }
+
+  /* Pack primitives the app renders — doubled to beat the pack's own
+     transitions, which are unlayered and load later in the sheet. */
+  .c-btn.c-btn,
+  .c-orb.c-orb,
+  .c-nav-btn.c-nav-btn,
+  .c-input.c-input,
+  .c-switch.c-switch,
+  .c-switch-knob.c-switch-knob,
+  .acc-chev.acc-chev { transition: none; }
+}
