@@ -98,6 +98,7 @@ The migration is incremental — the shell came first, the control surfaces seco
 | Shared primitives (`Shared.jsx`) | `c-segment` provider picker, `c-btn c-btn--ceramic`, `c-orb c-btn--danger`, `ceramic-pad app-toast`, `ceramic-well` prompt overlay |
 | Project browser (`ProjectBrowser.jsx`) | `c-search` milled search well, `ceramic-pad project-tile` tiles, `c-brand-dot` header, `c-btn--danger` delete confirm |
 | Advanced settings (`AdvancedSettings.jsx`) | `c-accordion` / `acc-trigger` / `acc-chev` / `acc-body`, `c-input`, `c-segment` threshold, `c-switch` |
+| Prompt & @mentions (`MentionTextarea.jsx`) | `c-menu` pad, `c-dropdown-opt` rows (milled `[aria-selected='true']`), `c-badge` counter, `kbd-cap` hints, `.mention-mark--*` chips |
 
 #### Responsive spacing
 
@@ -140,6 +141,18 @@ with the pointer handler, every icon-only control in the canvas chrome has an
 `aria-label`, and the project browser takes focus on open and returns it to its
 opener on close. Details and the deliberately untouched pieces are in
 [`docs/RENAME-AND-KEYBOARD.md`](docs/RENAME-AND-KEYBOARD.md).
+
+#### Prompt mentions
+
+The prompt field renders the text twice — a transparent `<textarea>` over a
+highlight backdrop — so the backdrop is what the user reads. Its `@mention`
+chips are now `.mention-mark` classes built from pack tokens (a `logo` chip was
+previously `#ffffff` on porcelain, i.e. invisible), and the suggestion menu is
+the pack's `c-menu` / `c-dropdown-opt` / `c-badge` / `kbd-cap` instead of a
+`backdrop-blur-xl` card. The field is a real `combobox`: `aria-expanded`,
+`aria-controls` and `aria-activedescendant` all follow a single `menuOpen`
+value, and the option rows are `role="option"` with `aria-selected` and stay
+out of the tab order. The contract is in [`docs/MENTIONS.md`](docs/MENTIONS.md).
 
 ---
 
@@ -211,7 +224,8 @@ sticherr/
 ├── docs/
 │   ├── RESPONSIVE-SPACING.md         # Audit: spacing across the mobile/desktop breakpoints
 │   ├── FOCUS-AND-LOADING.md          # Contract: focus-ring tokens and loading classes
-│   └── RENAME-AND-KEYBOARD.md        # Contract: project rename writes and keyboard/AT access
+│   ├── RENAME-AND-KEYBOARD.md        # Contract: project rename writes and keyboard/AT access
+│   └── MENTIONS.md                   # Contract: @mention chips, ceramic menu and combobox ARIA
 │
 └── public/
     ├── favicon.svg
@@ -229,7 +243,7 @@ and `scripts/` holds the `node:test` checks run by `npm test`.
 |--------|---------|-------------|
 | **Dev** | `npm run dev` | Start Vite dev server with HMR on port 3002 |
 | **Build** | `npm run build` | Production build to `dist/` |
-| **Test** | `npm test` | Design pack, token bridge, focus-ring / loading contract, UI-state and responsive-spacing checks |
+| **Test** | `npm test` | Design pack, token bridge, focus-ring / loading contract, UI-state, responsive-spacing and mention-menu checks |
 | **Server** | `npm run server` | Start Express production server |
 | **Lint** | `npm run lint` | Run ESLint |
 
