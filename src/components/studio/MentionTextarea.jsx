@@ -2,17 +2,21 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Users, Package, Badge } from 'lucide-react';
 
 const TYPE_ICONS = { character: Users, asset: Package, logo: Badge, reference: Package };
+// Tonal steps of the ceramic ink scale — these invert with the theme, so a
+// label never lands white-on-porcelain the way `text-white` did.
 const TYPE_COLORS = {
-  character: 'text-accent',
-  asset: 'text-cyan',
-  logo: 'text-white',
-  reference: 'text-mint',
+  character: 'text-surface-50',
+  asset: 'text-surface-300',
+  logo: 'text-surface-200',
+  reference: 'text-surface-400',
 };
-const HIGHLIGHT_CSS = {
-  character: { color: '#10B981', background: 'rgba(16,185,129,0.12)' },
-  asset: { color: '#22d3ee', background: 'rgba(34,211,238,0.12)' },
-  logo: { color: '#ffffff', background: 'rgba(255,255,255,0.10)' },
-  reference: { color: '#34D399', background: 'rgba(52,211,153,0.12)' },
+// Highlighted @mention chips are drawn by index.css (.mention-mark--*) with
+// pack tokens instead of inline hex, so they follow the active theme.
+const HIGHLIGHT_CLASS = {
+  character: 'mention-mark mention-mark--character',
+  asset: 'mention-mark mention-mark--asset',
+  logo: 'mention-mark mention-mark--logo',
+  reference: 'mention-mark mention-mark--reference',
 };
 
 export default function MentionTextarea({ value, onChange, entities, placeholder, rows = 4, className = '', onSubmit, ariaLabel }) {
@@ -57,9 +61,9 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
       }
       if (bestMatch) {
         const type = entityTypeMap[bestMatch] || 'reference';
-        const css = HIGHLIGHT_CSS[type] || HIGHLIGHT_CSS.reference;
+        const cls = HIGHLIGHT_CLASS[type] || HIGHLIGHT_CLASS.reference;
         const rest = name.slice(bestMatch.length);
-        return `<span style="color:${css.color};background:${css.background};border-radius:3px;padding:0 2px">@${bestMatch}</span>${rest}`;
+        return `<span class="${cls}">@${bestMatch}</span>${rest}`;
       }
       return match;
     });
@@ -163,7 +167,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
         className={`input-field font-mono pointer-events-none whitespace-pre-wrap break-words overflow-hidden ${className}`}
         style={{
           position: 'absolute', inset: 0,
-          color: 'rgba(255,255,255,0.85)',
+          color: 'var(--fg)',
           zIndex: 0,
         }}
         dangerouslySetInnerHTML={{ __html: highlightedHtml }}
@@ -183,7 +187,7 @@ export default function MentionTextarea({ value, onChange, entities, placeholder
           position: 'relative', zIndex: 1,
           background: 'transparent',
           color: 'transparent',
-          caretColor: '#fff',
+          caretColor: 'var(--fg)',
         }}
       />
 

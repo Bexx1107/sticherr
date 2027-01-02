@@ -448,6 +448,37 @@ textarea.input-field { resize: vertical; min-height: 70px; line-height: 1.5; }
   padding: 6px 10px;
 }
 
+/* ── @mention chips in the prompt backdrop ────────
+   The backdrop renders the prompt text behind a transparent textarea, so
+   these chips are the only thing the user actually sees. They used to be
+   hard-coded hex (#10B981 / #22d3ee / #ffffff), which made a `logo` mention
+   white-on-white on kiln porcelain; the pack tokens keep every type legible
+   in both themes. Types differ by sculpted treatment rather than by hue:
+   raised pad (character), milled well (asset), muted ink (reference),
+   inverse chip (logo). */
+.mention-mark {
+  color: var(--fg);
+  background: var(--well);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+.mention-mark--character {
+  background: var(--pad-hover);
+  box-shadow: var(--raise-sm);
+}
+.mention-mark--asset {
+  background: var(--well);
+  box-shadow: var(--recess);
+}
+.mention-mark--reference {
+  background: var(--well);
+  color: var(--fg-secondary);
+}
+.mention-mark--logo {
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+}
+
 /* Flat icon buttons for row actions */
 .c-btn.ceramic-icon-btn {
   width: 30px;
